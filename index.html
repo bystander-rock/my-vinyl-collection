@@ -81,6 +81,18 @@ small{color:#666}
 <textarea id="notes" placeholder="備考（UKオリジナル、USプレス、帯付き、ライナー欠けなど）"></textarea>
 <input id="price" type="number" placeholder="現在の評価額（円）">
 
+<label>ジャケット画像</label>
+<input
+  id="coverImage"
+  type="file"
+  accept="image/*"
+  capture="environment"
+>
+<img
+  id="jacketPreview"
+  style="display:none; max-width:180px; margin:10px 0; border-radius:6px;"
+>
+
 <button id="saveButton" onclick="addRecord()">登録する</button>
 <button id="cancelButton" class="cancel" onclick="cancelEdit()" style="display:none">編集をキャンセル</button>
 </section>
@@ -117,6 +129,46 @@ small{color:#666}
 let records=[];
 let editingIndex=null;
 
+let imageDB;
+
+const imageDBReady=new Promise((resolve,reject)=>{
+ const request=indexedDB.open("VinylImageDB",1);
+
+ request.onupgradeneeded=function(){
+  const db=request.result;
+  if(!db.objectStoreNames.contains("covers")){
+   db.createObjectStore("covers");
+  }
+ };
+
+ request.onsuccess=function(){
+  imageDB=request.result;
+  resolve(imageDB);
+ };
+
+ request.onerror=function(){
+  reject(request.error);
+ };
+});
+
+function saveCover(id,file){
+ return imageDBReady.then(db=>new Promise((resolve,reject)=>{
+  const tx=db.transaction("covers","readwrite");
+  tx.objectStore("covers").put(file,id);
+  tx.oncomplete=()=>resolve();
+  tx.onerror=()=>reject(tx.error);
+ }));
+}
+
+function loadCover(id){
+ return imageDBReady.then(db=>new Promise((resolve,reject)=>{
+  const request=db.transaction("covers","readonly")
+   .objectStore("covers").get(id);
+  request.onsuccess=()=>resolve(request.result||null);
+  request.onerror=()=>reject(request.error);
+ }));
+}
+
 try{
  const saved=JSON.parse(localStorage.getItem("vinylRecords")||"[]");
  if(Array.isArray(saved)) records=saved;
@@ -134,11 +186,11 @@ function saveRecords(){
  localStorage.setItem("vinylRecords",JSON.stringify(records));
 }
 
-function render(){
+async function render(){
  const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
  document.getElementById("total").textContent=
  "登録枚数："+records.length+"枚 / 評価額合計："+total.toLocaleString()+"円";
- 
+
  const query=document.getElementById("searchInput").value.trim().toLowerCase();
 
  const filteredRecords=records
@@ -148,11 +200,54 @@ function render(){
     String(value||"").toLowerCase().includes(query)
    )
   );
- 
-  if(filteredRecords.length===0){
+
+ if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
   return;
  }
+
+ const html=await Promise.all(filteredRecords.map(async ({r,i})=>{
+  let imageHtml="";
+
+  if(r.coverId){
+   try{
+    const file=await loadCover(r.coverId);
+    if(file){
+     const url=URL.createObjectURL(file);
+     imageHtml=`<img src="${url}" alt="ジャケット画像" style="display:block; width:140px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;">`;
+    }
+   }catch(e){
+    console.error("画像を読み込めませんでした",e);
+   }
+  }
+
+  return `
+  <div class="record">
+  ${imageHtml}
+  <b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br>
+  <small>
+  ${escapeText(r.format)} /
+  ${escapeText(r.label)} /
+  品番：${escapeText(r.number)} /
+  ${escapeText(r.country)} /
+  ${escapeText(r.year)}年
+  </small><br>
+  <small>
+  盤質：${escapeText(r.condition)} /
+  ジャケット：${escapeText(r.jacket)}
+  </small><br>
+  <small>評価額：${(Number(r.price)||0).toLocaleString()}円</small>
+  ${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}
+  <div class="actions">
+  <button onclick="editRecord(${i})">編集</button>
+  <button class="secondary" onclick="removeRecord(${i})">削除</button>
+  </div>
+  </div>
+  `;
+ }));
+
+ document.getElementById("records").innerHTML=html.join("");
+}
 
  document.getElementById("records").innerHTML=filteredRecords.map(({r,i})=>`
  <div class="record">
@@ -219,15 +314,56 @@ function clearForm(){
  document.getElementById("condition").value="";
  document.getElementById("jacket").value="";
  document.getElementById("notes").value="";
- document.getElementById("price").value="";
+  document.getElementById("price").value="";
+ document.getElementById("coverImage").value="";
+ document.getElementById("jacketPreview").src="";
+ document.getElementById("jacketPreview").style.display="none";
 }
 
-function addRecord(){
+async function addRecord(){
  const data=getFormData();
  if(!data.artist||!data.album){
   alert("アーティスト名とタイトルを入力してください");
   return;
  }
+
+ const file=document.getElementById("coverImage").files[0];
+
+ try{
+  await imageDBReady;
+
+  if(editingIndex===null){
+   if(file){
+    data.coverId=crypto.randomUUID();
+    await saveCover(data.coverId,file);
+   }
+   records.push(data);
+  }else{
+   const updated={...records[editingIndex],...data};
+
+   if(file){
+    updated.coverId=updated.coverId||crypto.randomUUID();
+    await saveCover(updated.coverId,file);
+   }
+
+   records[editingIndex]=updated;
+   editingIndex=null;
+  }
+
+  saveRecords();
+  clearForm();
+  document.getElementById("coverImage").value="";
+  document.getElementById("jacketPreview").style.display="none";
+  document.getElementById("jacketPreview").src="";
+  document.getElementById("formTitle").textContent="レコードを登録";
+  document.getElementById("saveButton").textContent="登録する";
+  document.getElementById("cancelButton").style.display="none";
+  render();
+
+ }catch(e){
+  alert("画像またはレコードを保存できませんでした。もう一度お試しください。");
+ }
+}
 
  if(editingIndex===null){
   records.push(data);
@@ -244,9 +380,30 @@ function addRecord(){
  render();
 }
 
-function editRecord(i){
+async function editRecord(i){
  editingIndex=i;
  fillForm(records[i]);
+
+ const preview=document.getElementById("jacketPreview");
+ const fileInput=document.getElementById("coverImage");
+
+ fileInput.value="";
+ preview.style.display="none";
+ preview.src="";
+
+ if(records[i].coverId){
+  try{
+   const file=await loadCover(records[i].coverId);
+
+   if(file){
+    preview.src=URL.createObjectURL(file);
+    preview.style.display="block";
+   }
+  }catch(e){
+   alert("ジャケット画像を読み込めませんでした。");
+  }
+ }
+
  document.getElementById("formTitle").textContent="レコードを編集";
  document.getElementById("saveButton").textContent="変更を保存する";
  document.getElementById("cancelButton").style.display="block";
@@ -303,6 +460,31 @@ function importRecords(){
  };
  reader.readAsText(file);
 }
+
+document.getElementById("coverImage").addEventListener("change",function(){
+ const file=this.files[0];
+ const preview=document.getElementById("jacketPreview");
+
+ if(!file){
+  preview.style.display="none";
+  preview.src="";
+  return;
+ }
+
+ if(!file.type.startsWith("image/")){
+  alert("画像ファイルを選択してください。");
+  this.value="";
+  preview.style.display="none";
+  return;
+ }
+
+ const reader=new FileReader();
+ reader.onload=function(e){
+  preview.src=e.target.result;
+  preview.style.display="block";
+ };
+ reader.readAsDataURL(file);
+});
 
 render();
 </script>

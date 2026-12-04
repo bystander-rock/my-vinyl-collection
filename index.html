@@ -14,6 +14,7 @@ input,select,button{box-sizing:border-box;padding:12px;margin:5px 0;width:100%;f
 button{background:#222;color:white;border:0;border-radius:7px;cursor:pointer}
 .record{border-top:1px solid #ddd;padding:12px 0}
 small{color:#666}
+.secondary{background:#555}
 </style>
 </head>
 <body>
@@ -38,44 +39,102 @@ small{color:#666}
 </section>
 
 <section class="card">
+<h2>データのバックアップ</h2>
+<p>登録したレコードをファイルに保存できます。</p>
+<button onclick="exportRecords()">バックアップを保存する</button>
+<p>保存済みのバックアップファイルから復元できます。</p>
+<input id="importFile" type="file" accept=".json,application/json">
+<button class="secondary" onclick="importRecords()">バックアップから復元する</button>
+</section>
+
+<section class="card">
 <h2>コレクション</h2>
 <p id="total">登録枚数：0枚 / 評価額合計：0円</p>
 <div id="records"></div>
 </section>
 </main>
+
 <script>
-let records=JSON.parse(localStorage.getItem("vinylRecords")||"[]");
+let records=[];
+try{
+ const saved=JSON.parse(localStorage.getItem("vinylRecords")||"[]");
+ if(Array.isArray(saved)) records=saved;
+}catch(e){
+ alert("保存データを読み込めませんでした。バックアップなどを確認してください。");
+}
+
 function render(){
-document.getElementById("total").textContent=
-"登録枚数："+records.length+"枚 / 評価額合計："+records.reduce((s,r)=>s+r.price,0).toLocaleString()+"円";
-document.getElementById("records").innerHTML=records.map((r,i)=>
-`<div class="record"><b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br><small>${escapeText(r.format)} / ${escapeText(r.label)} / ${escapeText(r.number)} / ${escapeText(r.condition)} / ${r.price.toLocaleString()}円</small><button onclick="removeRecord(${i})">削除</button></div>`
-).join("");
+ document.getElementById("total").textContent=
+ "登録枚数："+records.length+"枚 / 評価額合計："+records.reduce((s,r)=>s+(Number(r.price)||0),0).toLocaleString()+"円";
+ document.getElementById("records").innerHTML=records.map((r,i)=>
+ `<div class="record"><b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br><small>${escapeText(r.format)} / ${escapeText(r.label)} / ${escapeText(r.number)} / ${escapeText(r.condition)} / ${(Number(r.price)||0).toLocaleString()}円</small><button onclick="removeRecord(${i})">削除</button></div>`
+ ).join("");
 }
-function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function escapeText(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function saveRecords(){
+ localStorage.setItem("vinylRecords",JSON.stringify(records));
+}
+
 function addRecord(){
-const artist=document.getElementById("artist").value.trim();
-const album=document.getElementById("album").value.trim();
-if(!artist||!album){alert("アーティスト名とタイトルを入力してください");return;}
-records.push({
-artist,album,
-label:document.getElementById("label").value,
-number:document.getElementById("number").value,
-format:document.getElementById("format").value,
-condition:document.getElementById("condition").value,
-price:Number(document.getElementById("price").value)||0
-});
-localStorage.setItem("vinylRecords",JSON.stringify(records));
-document.querySelectorAll("input").forEach(x=>x.value="");
-render();
+ const artist=document.getElementById("artist").value.trim();
+ const album=document.getElementById("album").value.trim();
+ if(!artist||!album){alert("アーティスト名とタイトルを入力してください");return;}
+ records.push({
+  artist,album,
+  label:document.getElementById("label").value,
+  number:document.getElementById("number").value,
+  format:document.getElementById("format").value,
+  condition:document.getElementById("condition").value,
+  price:Number(document.getElementById("price").value)||0
+ });
+ saveRecords();
+ document.querySelectorAll("input").forEach(x=>{if(x.type!=="file")x.value="";});
+ render();
 }
+
 function removeRecord(i){
-if(confirm("このレコードを削除しますか？")){
-records.splice(i,1);
-localStorage.setItem("vinylRecords",JSON.stringify(records));
-render();
+ if(confirm("このレコードを削除しますか？")){
+  records.splice(i,1);
+  saveRecords();
+  render();
+ }
 }
+
+function exportRecords(){
+ const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="my-vinyl-collection-backup.json";
+ a.click();
+ URL.revokeObjectURL(url);
 }
+
+function importRecords(){
+ const file=document.getElementById("importFile").files[0];
+ if(!file){alert("バックアップファイルを選択してください");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data)||!data.every(r=>r&&typeof r==="object"&&!Array.isArray(r))){
+    throw new Error("形式が違います");
+   }
+   if(confirm("現在の登録データをバックアップの内容に置き換えます。よろしいですか？")){
+    records=data;
+    saveRecords();
+    render();
+    alert("バックアップから復元しました。");
+   }
+  }catch(e){alert("ファイルを読み込めませんでした。正しいバックアップファイルか確認してください。");}
+ };
+ reader.readAsText(file);
+}
+
 render();
 </script>
 </body>

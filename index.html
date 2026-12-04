@@ -249,30 +249,6 @@ async function render(){
  document.getElementById("records").innerHTML=html.join("");
 }
 
- document.getElementById("records").innerHTML=filteredRecords.map(({r,i})=>`
- <div class="record">
- <b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br>
- <small>
- ${escapeText(r.format)} /
- ${escapeText(r.label)} /
- 品番：${escapeText(r.number)} /
- ${escapeText(r.country)} /
- ${escapeText(r.year)}年
- </small><br>
- <small>
- 盤質：${escapeText(r.condition)} /
- ジャケット：${escapeText(r.jacket)}
- </small><br>
- <small>評価額：${(Number(r.price)||0).toLocaleString()}円</small>
- ${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}
- <div class="actions">
- <button onclick="editRecord(${i})">編集</button>
- <button class="secondary" onclick="removeRecord(${i})">削除</button>
- </div>
- </div>
- `).join("");
-}
-
 function getFormData(){
  return {
   artist:document.getElementById("artist").value.trim(),
@@ -363,21 +339,6 @@ async function addRecord(){
  }catch(e){
   alert("画像またはレコードを保存できませんでした。もう一度お試しください。");
  }
-}
-
- if(editingIndex===null){
-  records.push(data);
- }else{
-  records[editingIndex]={...records[editingIndex],...data};
-  editingIndex=null;
- }
-
- saveRecords();
- clearForm();
- document.getElementById("formTitle").textContent="レコードを登録";
- document.getElementById("saveButton").textContent="登録する";
- document.getElementById("cancelButton").style.display="none";
- render();
 }
 
 async function editRecord(i){

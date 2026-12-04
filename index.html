@@ -96,6 +96,12 @@ small{color:#666}
 <section class="card">
 <h2>コレクション</h2>
 <p id="total">登録枚数：0枚 / 評価額合計：0円</p>
+<input
+  id="searchInput"
+  type="search"
+  placeholder="アーティスト名・タイトル・品番で検索"
+  oninput="render()"
+>
 <div id="records"></div>
 </section>
 </main>
@@ -125,8 +131,23 @@ function render(){
  const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
  document.getElementById("total").textContent=
  "登録枚数："+records.length+"枚 / 評価額合計："+total.toLocaleString()+"円";
+ 
+ const query=document.getElementById("searchInput").value.trim().toLowerCase();
 
- document.getElementById("records").innerHTML=records.map((r,i)=>`
+ const filteredRecords=records
+  .map((r,i)=>({r,i}))
+  .filter(({r})=>
+   [r.artist,r.album,r.number].some(value=>
+    String(value||"").toLowerCase().includes(query)
+   )
+  );
+ 
+  if(filteredRecords.length===0){
+  document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
+  return;
+ }
+
+ document.getElementById("records").innerHTML=filteredRecords.map(({r,i})=>`
  <div class="record">
  <b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br>
  <small>

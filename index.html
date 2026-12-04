@@ -141,7 +141,7 @@ function render(){
  ジャケット：${escapeText(r.jacket)}
  </small><br>
  <small>評価額：${(Number(r.price)||0).toLocaleString()}円</small>
- ${r.notes?`${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}${escapeText(r.notes)}</p>`:""}
+ ${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}
  <div class="actions">
  <button onclick="editRecord(${i})">編集</button>
  <button class="secondary" onclick="removeRecord(${i})">削除</button>

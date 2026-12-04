@@ -10,11 +10,15 @@ body{font-family:Arial,sans-serif;background:#f3f1ed;color:#222;margin:0;padding
 main{max-width:850px;margin:auto}
 h1{letter-spacing:2px}
 .card{background:white;padding:18px;border-radius:12px;margin:16px 0}
-input,select,button{box-sizing:border-box;padding:12px;margin:5px 0;width:100%;font-size:16px}
+input,select,textarea,button{box-sizing:border-box;padding:12px;margin:5px 0;width:100%;font-size:16px}
+textarea{min-height:90px;font-family:inherit}
 button{background:#222;color:white;border:0;border-radius:7px;cursor:pointer}
-.record{border-top:1px solid #ddd;padding:12px 0}
+.record{border-top:1px solid #ddd;padding:14px 0}
 small{color:#666}
 .secondary{background:#555}
+.cancel{background:#888}
+.actions{display:flex;gap:8px}
+.actions button{flex:1}
 </style>
 </head>
 <body>
@@ -23,24 +27,65 @@ small{color:#666}
 <p>レコードコレクション管理</p>
 
 <section class="card">
-<h2>レコードを登録</h2>
+<h2 id="formTitle">レコードを登録</h2>
 <input id="artist" placeholder="アーティスト名">
 <input id="album" placeholder="アルバム・タイトル">
 <input id="label" placeholder="レーベル">
 <input id="number" placeholder="品番">
+
+<label>フォーマット</label>
 <select id="format">
-<option>LP</option><option>EP</option><option>シングル</option><option>その他</option>
+<option>LP</option>
+<option>12inch</option>
+<option>10inch</option>
+<option>7inch</option>
+<option>flexi</option>
+<option>Box set</option>
+<option>CD</option>
+<option>CD single</option>
+<option>CD-R</option>
+<option>Cassette</option>
+<option>Blu-ray</option>
+<option>DVD</option>
+<option>LD</option>
+<option>Video</option>
+<option>others</option>
 </select>
+
+<input id="country" placeholder="国・地域（例：UK、US、日本）※任意">
+<input id="year" type="number" placeholder="プレス年 ※任意">
+
+<label>盤質</label>
 <select id="condition">
-<option>盤質：未設定</option><option>Mint</option><option>Near Mint</option><option>VG+</option><option>VG</option><option>G</option>
+<option value="">未設定</option>
+<option>New</option>
+<option>Mint</option>
+<option>Near Mint</option>
+<option>VG+</option>
+<option>VG</option>
+<option>G</option>
 </select>
+
+<label>ジャケット状態</label>
+<select id="jacket">
+<option value="">未設定</option>
+<option>New</option>
+<option>Mint</option>
+<option>Near Mint</option>
+<option>VG+</option>
+<option>VG</option>
+<option>G</option>
+</select>
+
+<textarea id="notes" placeholder="備考（UKオリジナル、USプレス、帯付き、ライナー欠けなど）"></textarea>
 <input id="price" type="number" placeholder="現在の評価額（円）">
-<button onclick="addRecord()">登録する</button>
+
+<button id="saveButton" onclick="addRecord()">登録する</button>
+<button id="cancelButton" class="cancel" onclick="cancelEdit()" style="display:none">編集をキャンセル</button>
 </section>
 
 <section class="card">
 <h2>データのバックアップ</h2>
-<p>登録したレコードをファイルに保存できます。</p>
 <button onclick="exportRecords()">バックアップを保存する</button>
 <p>保存済みのバックアップファイルから復元できます。</p>
 <input id="importFile" type="file" accept=".json,application/json">
@@ -56,49 +101,141 @@ small{color:#666}
 
 <script>
 let records=[];
+let editingIndex=null;
+
 try{
  const saved=JSON.parse(localStorage.getItem("vinylRecords")||"[]");
  if(Array.isArray(saved)) records=saved;
 }catch(e){
- alert("保存データを読み込めませんでした。バックアップなどを確認してください。");
-}
-
-function render(){
- document.getElementById("total").textContent=
- "登録枚数："+records.length+"枚 / 評価額合計："+records.reduce((s,r)=>s+(Number(r.price)||0),0).toLocaleString()+"円";
- document.getElementById("records").innerHTML=records.map((r,i)=>
- `<div class="record"><b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br><small>${escapeText(r.format)} / ${escapeText(r.label)} / ${escapeText(r.number)} / ${escapeText(r.condition)} / ${(Number(r.price)||0).toLocaleString()}円</small><button onclick="removeRecord(${i})">削除</button></div>`
- ).join("");
+ alert("保存データを読み込めませんでした。バックアップを確認してください。");
 }
 
 function escapeText(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
 function saveRecords(){
  localStorage.setItem("vinylRecords",JSON.stringify(records));
 }
 
-function addRecord(){
- const artist=document.getElementById("artist").value.trim();
- const album=document.getElementById("album").value.trim();
- if(!artist||!album){alert("アーティスト名とタイトルを入力してください");return;}
- records.push({
-  artist,album,
-  label:document.getElementById("label").value,
-  number:document.getElementById("number").value,
+function render(){
+ const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
+ document.getElementById("total").textContent=
+ "登録枚数："+records.length+"枚 / 評価額合計："+total.toLocaleString()+"円";
+
+ document.getElementById("records").innerHTML=records.map((r,i)=>`
+ <div class="record">
+ <b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br>
+ <small>
+ ${escapeText(r.format)} /
+ ${escapeText(r.label)} /
+ 品番：${escapeText(r.number)} /
+ ${escapeText(r.country)} /
+ ${escapeText(r.year)}年
+ </small><br>
+ <small>
+ 盤質：${escapeText(r.condition)} /
+ ジャケット：${escapeText(r.jacket)}
+ </small><br>
+ <small>評価額：${(Number(r.price)||0).toLocaleString()}円</small>
+ ${r.notes?`<p>備考：${escapeText(r.notes)}</p>`:""}
+ <div class="actions">
+ <button onclick="editRecord(${i})">編集</button>
+ <button class="secondary" onclick="removeRecord(${i})">削除</button>
+ </div>
+ </div>
+ `).join("");
+}
+
+function getFormData(){
+ return {
+  artist:document.getElementById("artist").value.trim(),
+  album:document.getElementById("album").value.trim(),
+  label:document.getElementById("label").value.trim(),
+  number:document.getElementById("number").value.trim(),
   format:document.getElementById("format").value,
+  country:document.getElementById("country").value.trim(),
+  year:document.getElementById("year").value,
   condition:document.getElementById("condition").value,
+  jacket:document.getElementById("jacket").value,
+  notes:document.getElementById("notes").value.trim(),
   price:Number(document.getElementById("price").value)||0
- });
+ };
+}
+
+function fillForm(r){
+ document.getElementById("artist").value=r.artist||"";
+ document.getElementById("album").value=r.album||"";
+ document.getElementById("label").value=r.label||"";
+ document.getElementById("number").value=r.number||"";
+ document.getElementById("format").value=r.format||"LP";
+ document.getElementById("country").value=r.country||"";
+ document.getElementById("year").value=r.year||"";
+ document.getElementById("condition").value=r.condition||"";
+ document.getElementById("jacket").value=r.jacket||"";
+ document.getElementById("notes").value=r.notes||"";
+ document.getElementById("price").value=r.price||"";
+}
+
+function clearForm(){
+ document.getElementById("artist").value="";
+ document.getElementById("album").value="";
+ document.getElementById("label").value="";
+ document.getElementById("number").value="";
+ document.getElementById("format").value="LP";
+ document.getElementById("country").value="";
+ document.getElementById("year").value="";
+ document.getElementById("condition").value="";
+ document.getElementById("jacket").value="";
+ document.getElementById("notes").value="";
+ document.getElementById("price").value="";
+}
+
+function addRecord(){
+ const data=getFormData();
+ if(!data.artist||!data.album){
+  alert("アーティスト名とタイトルを入力してください");
+  return;
+ }
+
+ if(editingIndex===null){
+  records.push(data);
+ }else{
+  records[editingIndex]={...records[editingIndex],...data};
+  editingIndex=null;
+ }
+
  saveRecords();
- document.querySelectorAll("input").forEach(x=>{if(x.type!=="file")x.value="";});
+ clearForm();
+ document.getElementById("formTitle").textContent="レコードを登録";
+ document.getElementById("saveButton").textContent="登録する";
+ document.getElementById("cancelButton").style.display="none";
  render();
+}
+
+function editRecord(i){
+ editingIndex=i;
+ fillForm(records[i]);
+ document.getElementById("formTitle").textContent="レコードを編集";
+ document.getElementById("saveButton").textContent="変更を保存する";
+ document.getElementById("cancelButton").style.display="block";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function cancelEdit(){
+ editingIndex=null;
+ clearForm();
+ document.getElementById("formTitle").textContent="レコードを登録";
+ document.getElementById("saveButton").textContent="登録する";
+ document.getElementById("cancelButton").style.display="none";
 }
 
 function removeRecord(i){
  if(confirm("このレコードを削除しますか？")){
   records.splice(i,1);
+  if(editingIndex===i) cancelEdit();
   saveRecords();
   render();
  }
@@ -111,7 +248,7 @@ function exportRecords(){
  a.href=url;
  a.download="my-vinyl-collection-backup.json";
  a.click();
- URL.revokeObjectURL(url);
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 
 function importRecords(){
@@ -127,10 +264,13 @@ function importRecords(){
    if(confirm("現在の登録データをバックアップの内容に置き換えます。よろしいですか？")){
     records=data;
     saveRecords();
+    cancelEdit();
     render();
     alert("バックアップから復元しました。");
    }
-  }catch(e){alert("ファイルを読み込めませんでした。正しいバックアップファイルか確認してください。");}
+  }catch(e){
+   alert("ファイルを読み込めませんでした。正しいバックアップファイルか確認してください。");
+  }
  };
  reader.readAsText(file);
 }

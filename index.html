@@ -96,12 +96,15 @@ small{color:#666}
 <section class="card">
 <h2>コレクション</h2>
 <p id="total">登録枚数：0枚 / 評価額合計：0円</p>
-<input
-  id="searchInput"
-  type="search"
-  placeholder="アーティスト名・タイトル・品番で検索"
-  oninput="render()"
->
+<div style="display:flex; gap:8px; margin:12px 0;">
+  <input
+    id="searchInput"
+    type="search"
+    placeholder="アーティスト名・タイトル・品番で検索"
+    style="flex:1; min-width:0;"
+  >
+  <button type="button" onclick="render()">検索</button>
+</div>
 <div id="records"></div>
 </section>
 </main>

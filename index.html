@@ -33,6 +33,7 @@ small{color:#666}
 <input id="album" placeholder="アルバム・タイトル">
 <input id="label" placeholder="レーベル">
 <input id="number" placeholder="品番">
+<input id="barcode" placeholder="バーコード番号（自動入力）" readonly>
 
 <label>フォーマット</label>
 <select id="format">
@@ -95,9 +96,29 @@ small{color:#666}
 </button>
 
 <button type="button" class="secondary"
- onclick="alert('バーコード読み取り機能は今後追加予定です。')">
+ onclick="startBarcodeScanner()">
   バーコードを読み込む
 </button>
+
+<div id="barcodeScanner" style="display:none; margin:12px 0;">
+  <p>バーコードをカメラに映してください。</p>
+
+  <video
+    id="barcodeVideo"
+    style="width:100%; max-width:400px; border-radius:8px;"
+    autoplay
+    muted
+    playsinline
+  ></video>
+
+  <button
+    type="button"
+    class="cancel"
+    onclick="stopBarcodeScanner()"
+  >
+    読み取りを終了する
+  </button>
+</div>
 
 <input
   id="coverImage"
@@ -150,6 +171,8 @@ small{color:#666}
 <div id="records"></div>
 </section>
 </main>
+
+<script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
 
 <script>
 let records=[];
@@ -281,6 +304,7 @@ function getFormData(){
   album:document.getElementById("album").value.trim(),
   label:document.getElementById("label").value.trim(),
   number:document.getElementById("number").value.trim(),
+  barcode:document.getElementById("barcode").value.trim(),
   format:document.getElementById("format").value,
   country:document.getElementById("country").value.trim(),
   year:document.getElementById("year").value,
@@ -296,6 +320,7 @@ function fillForm(r){
  document.getElementById("album").value=r.album||"";
  document.getElementById("label").value=r.label||"";
  document.getElementById("number").value=r.number||"";
+ document.getElementById("barcode").value=r.barcode||"";
  document.getElementById("format").value=r.format||"LP";
  document.getElementById("country").value=r.country||"";
  document.getElementById("year").value=r.year||"";
@@ -310,6 +335,7 @@ function clearForm(){
  document.getElementById("album").value="";
  document.getElementById("label").value="";
  document.getElementById("number").value="";
+ document.getElementById("barcode").value="";
  document.getElementById("format").value="LP";
  document.getElementById("country").value="";
  document.getElementById("year").value="";
@@ -485,6 +511,63 @@ document.getElementById("coverImage").addEventListener("change",function(){
 document.getElementById("cameraImage").addEventListener("change",function(){
  handleImageChange(this);
 });
+
+
+let barcodeScannerControls = null;
+
+async function startBarcodeScanner(){
+ const scanner=document.getElementById("barcodeScanner");
+ const video=document.getElementById("barcodeVideo");
+
+ if(typeof ZXingBrowser==="undefined"){
+  alert("読み取りライブラリを読み込めませんでした。");
+  return;
+ }
+
+ scanner.style.display="block";
+
+ try{
+  const reader=new ZXingBrowser.BrowserMultiFormatReader();
+
+  barcodeScannerControls=await reader.decodeFromVideoDevice(
+   undefined,
+   video,
+   (result,error,controls)=>{
+    if(result){
+     document.getElementById("barcode").value=result.getText();
+
+     if(controls){
+      controls.stop();
+     }
+
+     stopBarcodeScanner();
+
+     alert("バーコードを読み取りました。");
+    }
+   }
+  );
+
+ }catch(e){
+  stopBarcodeScanner();
+  alert("カメラを起動できませんでした。カメラの使用を許可してください。");
+ }
+}
+
+function stopBarcodeScanner(){
+ if(barcodeScannerControls){
+  barcodeScannerControls.stop();
+  barcodeScannerControls=null;
+ }
+
+ const video=document.getElementById("barcodeVideo");
+
+ if(video.srcObject){
+  video.srcObject.getTracks().forEach(track=>track.stop());
+  video.srcObject=null;
+ }
+
+ document.getElementById("barcodeScanner").style.display="none";
+}
 
 render();
 </script>

@@ -622,6 +622,7 @@ async function searchDiscogsByBarcode(barcode){
     " / 国："+(record.country||"不明")+
     " / 年："+(record.year||"不明")+
     " / 形式："+(record.format||[]).join(", ");
+    " / Discogs ID："+record.id;
    item.appendChild(details);
 
    const button=document.createElement("button");

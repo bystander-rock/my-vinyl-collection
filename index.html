@@ -599,13 +599,15 @@ async function searchDiscogsByBarcode(barcode){
    return;
   }
 
+    const releaseResults=data.results.filter(record=>record.type==="release");
+
   resultsArea.innerHTML="";
 
   const heading=document.createElement("h3");
-  heading.textContent="Discogs検索結果（"+data.results.length+"件）";
+  heading.textContent="Discogs検索結果（"+releaseResults.length+"件）";
   resultsArea.appendChild(heading);
 
-  data.results.forEach(record=>{
+  releaseResults.forEach(record=>{
    const item=document.createElement("div");
    item.style.border="1px solid #ccc";
    item.style.padding="10px";
@@ -618,13 +620,13 @@ async function searchDiscogsByBarcode(barcode){
 
    const details=document.createElement("p");
    details.textContent=
- "品番："+(record.catno||"不明")+
- " / 国："+(record.country||"不明")+
- " / 年："+(record.year||"不明")+
- " / 形式："+(record.format||[]).join(", ")+
- " / Discogs ID："+record.id;
+    "品番："+(record.catno||"不明")+
+    " / 国："+(record.country||"不明")+
+    " / 年："+(record.year||"不明")+
+    " / 形式："+(record.format||[]).join(", ")+
+    " / Discogs ID："+record.id;
 
-item.appendChild(details);
+   item.appendChild(details);
 
    const button=document.createElement("button");
    button.type="button";

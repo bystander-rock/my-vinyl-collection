@@ -687,16 +687,21 @@ async function getDiscogsReleaseDetails(releaseId){
 
   discogsCoverBlob=null;
 
+
 const coverUrl=data.images?.[0]?.uri;
 
 if(coverUrl){
  const preview=document.getElementById("jacketPreview");
 
  try{
-  const imageResponse=await fetch(coverUrl);
+  const proxyUrl=
+   "https://cultflowers.net/discogs-api/image.php?url="+
+   encodeURIComponent(coverUrl);
+
+  const imageResponse=await fetch(proxyUrl);
 
   if(!imageResponse.ok){
-   throw new Error("画像取得失敗");
+   throw new Error("画像取得失敗 HTTP "+imageResponse.status);
   }
 
   discogsCoverBlob=await imageResponse.blob();
@@ -706,9 +711,9 @@ if(coverUrl){
 
  }catch(imageError){
   console.error("Discogs image error:",imageError);
-
-  preview.src=coverUrl;
-  preview.style.display="block";
+  discogsCoverBlob=null;
+  preview.style.display="none";
+  alert("ジャケット画像を取得できませんでした。");
  }
 }
   

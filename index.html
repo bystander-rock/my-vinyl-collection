@@ -179,6 +179,7 @@ small{color:#666}
 <script>
 let records=[];
 let editingIndex=null;
+let discogsCoverBlob=null;
 
 let imageDB;
 
@@ -333,6 +334,8 @@ function fillForm(r){
 }
 
 function clearForm(){
+ discogsCoverBlob=null;
+ 
  document.getElementById("artist").value="";
  document.getElementById("album").value="";
  document.getElementById("label").value="";
@@ -361,22 +364,24 @@ const file=
   document.getElementById("coverImage").files[0] ||
   document.getElementById("cameraImage").files[0];
 
+const coverFile=file||discogsCoverBlob;
+
  try{
   await imageDBReady;
 
   if(editingIndex===null){
-   if(file){
-    data.coverId=crypto.randomUUID();
-    await saveCover(data.coverId,file);
-   }
+   if(coverFile){
+ data.coverId=crypto.randomUUID();
+ await saveCover(data.coverId,coverFile);
+}
    records.push(data);
   }else{
    const updated={...records[editingIndex],...data};
 
-   if(file){
-    updated.coverId=updated.coverId||crypto.randomUUID();
-    await saveCover(updated.coverId,file);
-   }
+   if(coverFile){
+ updated.coverId=updated.coverId||crypto.randomUUID();
+ await saveCover(updated.coverId,coverFile);
+}
 
    records[editingIndex]=updated;
    editingIndex=null;
@@ -399,6 +404,7 @@ const file=
 }
 
 async function editRecord(i){
+ discogsCoverBlob=null;
  editingIndex=i;
  fillForm(records[i]);
 
@@ -675,12 +681,31 @@ async function getDiscogsReleaseDetails(releaseId){
    document.getElementById("barcode").value=barcode.value.replace(/\s/g,"");
   }
 
-  const coverUrl=data.images?.[0]?.uri;
+  discogsCoverBlob=null;
+
+const coverUrl=data.images?.[0]?.uri;
 
 if(coverUrl){
  const preview=document.getElementById("jacketPreview");
- preview.src=coverUrl;
- preview.style.display="block";
+
+ try{
+  const imageResponse=await fetch(coverUrl);
+
+  if(!imageResponse.ok){
+   throw new Error("画像取得失敗");
+  }
+
+  discogsCoverBlob=await imageResponse.blob();
+
+  preview.src=URL.createObjectURL(discogsCoverBlob);
+  preview.style.display="block";
+
+ }catch(imageError){
+  console.error("Discogs image error:",imageError);
+
+  preview.src=coverUrl;
+  preview.style.display="block";
+ }
 }
   
   resultsArea.textContent="Discogsの情報を入力しました。内容を確認してください。";

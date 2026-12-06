@@ -569,6 +569,29 @@ function stopBarcodeScanner(){
  document.getElementById("barcodeScanner").style.display="none";
 }
 
+async function testDiscogsConnection(){
+  const barcode = "5050294107614";
+
+  try{
+    const response = await fetch(
+      "https://cultflowers.net/discogs-api/search.php?barcode=" + barcode
+    );
+
+    console.log("HTTP STATUS:", response.status);
+
+    const data = await response.json();
+
+    console.log("RESULT COUNT:", data.results?.length);
+    console.log("SEARCH RESULT:", data.results);
+
+    alert("Discogs接続テスト完了。HTTP STATUS: " + response.status);
+
+  }catch(error){
+    console.error("CONNECTION ERROR:", error);
+    alert("接続エラーが発生しました。");
+  }
+}
+
 render();
 </script>
 </body>

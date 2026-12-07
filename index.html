@@ -185,6 +185,7 @@ small{color:#666}
 let records=[];
 let editingIndex=null;
 let discogsCoverBlob=null;
+let discogsTracklistData=[];
 
 let imageDB;
 
@@ -252,11 +253,19 @@ async function render(){
 
  const filteredRecords=records
   .map((r,i)=>({r,i}))
-  .filter(({r})=>
-   [r.artist,r.album,r.number].some(value=>
+    .filter(({r})=>{
+   const basicMatch=[r.artist,r.album,r.number].some(value=>
     String(value||"").toLowerCase().includes(query)
-   )
-  );
+   );
+
+   const trackArtistMatch=(r.tracklistData||[]).some(track=>
+    (track.artists||[]).some(artist=>
+     String(artist.name||"").toLowerCase().includes(query)
+    )
+   );
+
+   return basicMatch||trackArtistMatch;
+  });
 
  if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
@@ -278,6 +287,21 @@ async function render(){
    }
   }
 
+  const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
+   ?`<details>
+      <summary>収録曲（${r.tracklistData.length}曲）</summary>
+      <ol>
+       ${r.tracklistData.map((track,trackIndex)=>{
+        const artists=(track.artists||[]).map((artist,artistIndex)=>
+         `<a href="#" onclick="searchTrackArtist(${i},${trackIndex},${artistIndex}); return false;">${escapeText(artist.name)}</a>`
+        ).join(", ");
+
+        return `<li>${artists?artists+" — ":""}${escapeText(track.title)}</li>`;
+       }).join("")}
+      </ol>
+     </details>`
+   :"";
+  
   return `
   <div class="record">
   ${imageHtml}
@@ -295,6 +319,7 @@ async function render(){
   </small><br>
   <small>評価額：${(Number(r.price)||0).toLocaleString()}円</small>
   ${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}
+    ${tracklistHtml}
   <div class="actions">
   <button onclick="editRecord(${i})">編集</button>
   <button class="secondary" onclick="removeRecord(${i})">削除</button>
@@ -317,6 +342,44 @@ function searchArtist(index){
  render();
 }
 
+function searchTrackArtist(recordIndex,trackIndex,artistIndex){
+ const artist=records[recordIndex]
+  ?.tracklistData?.[trackIndex]
+  ?.artists?.[artistIndex]?.name;
+
+ if(!artist){
+  return;
+ }
+
+ document.getElementById("searchInput").value=artist;
+ render();
+}
+
+function parseManualTracklist(text){
+ return text.split(/\r?\n/)
+  .map(line=>line.trim())
+  .filter(Boolean)
+  .map((line,index)=>{
+   const separator=line.indexOf(" — ");
+   let artistName="";
+   let title=line;
+
+   if(separator>=0){
+    artistName=line.slice(0,separator).trim();
+    title=line.slice(separator+3).trim();
+   }
+
+   return {
+    position:String(index+1),
+    title:title,
+    duration:"",
+    artists:artistName
+     ?[{name:artistName,id:null}]
+     :[]
+   };
+  });
+}
+
 function getFormData(){
  return {
   artist:document.getElementById("artist").value.trim(),
@@ -331,6 +394,9 @@ function getFormData(){
   jacket:document.getElementById("jacket").value,
   notes:document.getElementById("notes").value.trim(),
   tracklist:document.getElementById("tracklist").value.trim(),
+  tracklistData:discogsTracklistData.length
+ ?discogsTracklistData
+ :parseManualTracklist(document.getElementById("tracklist").value),
   price:Number(document.getElementById("price").value)||0
  };
 }
@@ -348,11 +414,13 @@ function fillForm(r){
  document.getElementById("jacket").value=r.jacket||"";
  document.getElementById("notes").value=r.notes||"";
  document.getElementById("tracklist").value=r.tracklist||"";
+  discogsTracklistData=r.tracklistData||[];
  document.getElementById("price").value=r.price||"";
 }
 
 function clearForm(){
  discogsCoverBlob=null;
+ discogsTracklistData=[];
  
  document.getElementById("artist").value="";
  document.getElementById("album").value="";
@@ -371,6 +439,10 @@ function clearForm(){
  document.getElementById("jacketPreview").src="";
  document.getElementById("jacketPreview").style.display="none";
 }
+
+document.getElementById("tracklist").addEventListener("input",()=>{
+ discogsTracklistData=[];
+});
 
 async function addRecord(){
  const data=getFormData();
@@ -699,6 +771,40 @@ async function getDiscogsReleaseDetails(releaseId){
 
    return [current,...subTracks].filter(Boolean);
   };
+
+    discogsTracklistData=(data.tracklist||[]).flatMap(track=>{
+   if(track.type==="heading"){
+    return [];
+   }
+
+   const artists=(track.artists||[]).map(a=>({
+    name:a.name||"",
+    id:a.id||null
+   }));
+
+   const subTracks=Array.isArray(track.sub_tracks)
+    ?track.sub_tracks.flatMap(subTrack=>{
+      const subArtists=(subTrack.artists||[]).map(a=>({
+       name:a.name||"",
+       id:a.id||null
+      }));
+
+      return [{
+       position:subTrack.position||"",
+       title:subTrack.title||"",
+       duration:subTrack.duration||"",
+       artists:subArtists
+      }];
+     })
+    :[];
+
+   return [{
+    position:track.position||"",
+    title:track.title||"",
+    duration:track.duration||"",
+    artists:artists
+   },...subTracks];
+  });
 
   const tracklistText=(data.tracklist||[])
    .flatMap(formatTrack)

@@ -281,7 +281,7 @@ async function render(){
   return `
   <div class="record">
   ${imageHtml}
-  <b>${escapeText(r.artist)} — ${escapeText(r.album)}</b><br>
+  <b><a href="#" onclick="searchArtist(${i}); return false;">${escapeText(r.artist)}</a> — ${escapeText(r.album)}</b><br>
   <small>
   ${escapeText(r.format)} /
   ${escapeText(r.label)} /
@@ -304,6 +304,17 @@ async function render(){
  }));
 
  document.getElementById("records").innerHTML=html.join("");
+}
+
+function searchArtist(index){
+ const artist=records[index]?.artist;
+
+ if(!artist){
+  return;
+ }
+
+ document.getElementById("searchInput").value=artist;
+ render();
 }
 
 function getFormData(){

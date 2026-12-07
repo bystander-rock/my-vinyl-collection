@@ -80,6 +80,11 @@ small{color:#666}
 </select>
 
 <textarea id="notes" placeholder="備考（UKオリジナル、USプレス、帯付き、ライナー欠けなど）"></textarea>
+<label>収録曲</label>
+<textarea
+  id="tracklist"
+  placeholder="収録曲（1曲ずつ改行）"
+></textarea>
 <input id="price" type="number" placeholder="現在の評価額（円）">
 
 
@@ -314,6 +319,7 @@ function getFormData(){
   condition:document.getElementById("condition").value,
   jacket:document.getElementById("jacket").value,
   notes:document.getElementById("notes").value.trim(),
+  tracklist:document.getElementById("tracklist").value.trim(),
   price:Number(document.getElementById("price").value)||0
  };
 }
@@ -330,6 +336,7 @@ function fillForm(r){
  document.getElementById("condition").value=r.condition||"";
  document.getElementById("jacket").value=r.jacket||"";
  document.getElementById("notes").value=r.notes||"";
+ document.getElementById("tracklist").value=r.tracklist||"";
  document.getElementById("price").value=r.price||"";
 }
 
@@ -347,6 +354,7 @@ function clearForm(){
  document.getElementById("condition").value="";
  document.getElementById("jacket").value="";
  document.getElementById("notes").value="";
+ document.getElementById("tracklist").value="";
   document.getElementById("price").value="";
  document.getElementById("coverImage").value="";
  document.getElementById("jacketPreview").src="";
@@ -665,6 +673,27 @@ async function getDiscogsReleaseDetails(releaseId){
    data.artists?.map(a=>a.name).join(", ")||"";
 
   document.getElementById("album").value=data.title||"";
+    const formatTrack=(track)=>{
+   if(track.type==="heading"){
+    return track.title?[track.title]:[];
+   }
+
+   const position=track.position?track.position+". ":"";
+   const duration=track.duration?" ("+track.duration+")":"";
+   const current=position+(track.title||"")+duration;
+
+   const subTracks=Array.isArray(track.sub_tracks)
+    ?track.sub_tracks.flatMap(formatTrack)
+    :[];
+
+   return [current,...subTracks].filter(Boolean);
+  };
+
+  const tracklistText=(data.tracklist||[])
+   .flatMap(formatTrack)
+   .join("\n");
+
+  document.getElementById("tracklist").value=tracklistText;
   document.getElementById("label").value=data.labels?.[0]?.name||"";
   document.getElementById("number").value=data.labels?.[0]?.catno||"";
   document.getElementById("country").value=data.country||"";

@@ -543,40 +543,166 @@ function removeRecord(i){
  }
 }
 
-function exportRecords(){
- const blob=new Blob([JSON.stringify(records,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="my-vinyl-collection-backup.json";
- a.click();
- setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+async function exportRecords(){
+ try{
+  const db=await imageDBReady;
+
+  const tx=db.transaction("covers","readonly");
+  const store=tx.objectStore("covers");
+
+  const [keys,values]=await Promise.all([
+   new Promise((resolve,reject)=>{
+    const request=store.getAllKeys();
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+   }),
+   new Promise((resolve,reject)=>{
+    const request=store.getAll();
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error);
+   })
+  ]);
+
+  const covers=await Promise.all(values.map((file,index)=>
+   new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+
+    reader.onload=()=>{
+     resolve({
+      id:keys[index],
+      data:reader.result,
+      type:file.type||"application/octet-stream",
+      name:file.name||"",
+      lastModified:file.lastModified||0
+     });
+    };
+
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(file);
+   })
+  ));
+
+  const backup={
+   version:2,
+   records:records,
+   covers:covers
+  };
+
+  const blob=new Blob(
+   [JSON.stringify(backup)],
+   {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download="my-vinyl-collection-backup.json";
+  a.click();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+
+  alert("レコード情報とジャケット画像のバックアップが完了しました。");
+
+ }catch(e){
+  console.error(e);
+  alert("バックアップに失敗しました。データは変更されていません。");
+ }
 }
 
-function importRecords(){
+function dataUrlToBlob(dataUrl){
+ const parts=dataUrl.split(",");
+ const mime=parts[0].match(/:(.*?);/)[1];
+ const binary=atob(parts[1]);
+ const bytes=new Uint8Array(binary.length);
+
+ for(let i=0;i<binary.length;i++){
+  bytes[i]=binary.charCodeAt(i);
+ }
+
+ return new Blob([bytes],{type:mime});
+}
+
+async function importRecords(){
  const file=document.getElementById("importFile").files[0];
- if(!file){alert("バックアップファイルを選択してください");return;}
+
+ if(!file){
+  alert("バックアップファイルを選択してください");
+  return;
+ }
+
  const reader=new FileReader();
- reader.onload=()=>{
+
+ reader.onload=async()=>{
   try{
-   const data=JSON.parse(reader.result);
-   if(!Array.isArray(data)||!data.every(r=>r&&typeof r==="object"&&!Array.isArray(r))){
-    throw new Error("形式が違います");
+   const backup=JSON.parse(reader.result);
+
+   const isOldFormat=Array.isArray(backup);
+   const data=isOldFormat?backup:backup.records;
+   const covers=isOldFormat?[]:backup.covers;
+
+   if(
+    !Array.isArray(data)||
+    !data.every(r=>r&&typeof r==="object"&&!Array.isArray(r))
+   ){
+    throw new Error("レコードデータの形式が違います");
    }
-   if(confirm("現在の登録データをバックアップの内容に置き換えます。よろしいですか？")){
-    records=data;
-    saveRecords();
-    cancelEdit();
-    render();
-    alert("バックアップから復元しました。");
+
+   if(!Array.isArray(covers)){
+    throw new Error("画像データの形式が違います");
    }
+
+   if(!confirm(
+    "現在の登録データをバックアップの内容に置き換えます。よろしいですか？"
+   )){
+    return;
+   }
+
+   await imageDBReady;
+
+   for(const cover of covers){
+    if(
+     !cover||
+     typeof cover.id!=="string"||
+     typeof cover.data!=="string"||
+     !cover.data.startsWith("data:")
+    ){
+     throw new Error("画像データが正しくありません");
+    }
+
+    const blob=dataUrlToBlob(cover.data);
+
+    const restoredFile=new File(
+     [blob],
+     cover.name||"cover",
+     {
+      type:cover.type||blob.type,
+      lastModified:cover.lastModified||Date.now()
+     }
+    );
+
+    await saveCover(cover.id,restoredFile);
+   }
+
+   records=data;
+   saveRecords();
+   cancelEdit();
+   await render();
+
+   alert(
+    "バックアップから復元しました。\n"+
+    "レコード："+data.length+"件\n"+
+    "画像："+covers.length+"枚"
+   );
+
   }catch(e){
+   console.error(e);
    alert("ファイルを読み込めませんでした。正しいバックアップファイルか確認してください。");
   }
  };
+
  reader.readAsText(file);
 }
-
 
 function handleImageChange(input){
  const file=input.files[0];

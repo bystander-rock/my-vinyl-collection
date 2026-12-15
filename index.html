@@ -23,6 +23,24 @@ small{color:#666}
 </style>
 </head>
 <body>
+
+<div id="loginScreen" class="card" style="max-width:400px; margin:60px auto;">
+  <h2>MY VINYL COLLECTION</h2>
+  <p>ログインしてください。</p>
+
+  <input
+    id="loginPassword"
+    type="password"
+    placeholder="パスワード"
+    autocomplete="current-password"
+  >
+
+  <button type="button" onclick="login()">ログイン</button>
+
+  <p id="loginMessage" style="color:#c00;"></p>
+</div>
+
+<div id="appScreen" style="display:none;">
 <main>
 <h1>MY VINYL COLLECTION</h1>
 <p>レコードコレクション管理</p>
@@ -184,6 +202,48 @@ small{color:#666}
 <script>
 let records=[];
 let editingIndex=null;
+let recordsLoadedFromServer = false;
+
+async function loadRecordsFromServer(){
+  if(!authToken){
+    throw new Error("ログインが必要です。");
+  }
+
+  const response = await fetch(
+    "https://cultflowers.net/discogs-api/vinyl-api.php",
+    {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + authToken
+      },
+      cache: "no-store"
+    }
+  );
+
+  const data = await response.json();
+
+  if(!response.ok || !data.success || !Array.isArray(data.records)){
+    throw new Error("レコードを取得できませんでした。");
+  }
+
+  records = data.records.map(item => {
+    const detail = item.record_data || {};
+
+    return {
+      ...detail,
+      record_id: item.record_id,
+      artist: item.artist || detail.artist || "",
+      album: item.album || detail.album || "",
+      number: item.catalog_number || detail.number || "",
+      barcode: item.barcode || detail.barcode || "",
+      format: item.format || detail.format || "LP",
+      price: Number(item.price ?? detail.price) || 0,
+      coverId: item.cover?.cover_id || null
+    };
+  });
+
+  recordsLoadedFromServer = true;
+}
 let discogsCoverBlob=null;
 let discogsTracklistData=[];
 
@@ -275,18 +335,37 @@ async function render(){
  const html=await Promise.all(filteredRecords.map(async ({r,i})=>{
   let imageHtml="";
 
-  if(r.coverId){
-   try{
-    const file=await loadCover(r.coverId);
-    if(file){
-     const url=URL.createObjectURL(file);
-     imageHtml=`<img src="${url}" alt="ジャケット画像" style="display:block; width:140px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;">`;
-    }
-   }catch(e){
-    console.error("画像を読み込めませんでした",e);
-   }
-  }
+  if(r.coverId && authToken){
+  try{
+    const imageUrl =
+      "https://cultflowers.net/discogs-api/vinyl-image.php?id=" +
+      encodeURIComponent(r.coverId);
 
+    const response = await fetch(imageUrl,{
+      headers:{
+        "Authorization":"Bearer "+authToken
+      },
+      cache:"no-store"
+    });
+
+    if(!response.ok){
+      throw new Error("HTTP "+response.status);
+    }
+
+    const imageBlob = await response.blob();
+    const imageObjectUrl = URL.createObjectURL(imageBlob);
+
+    imageHtml = `
+      <img
+        src="${imageObjectUrl}"
+        alt="ジャケット画像"
+        style="display:block; width:140px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;"
+      >
+    `;
+  }catch(e){
+    console.error("画像を読み込めませんでした",e);
+  }
+}
   const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
    ?`<details>
       <summary>収録曲（${r.tracklistData.length}曲）</summary>
@@ -507,15 +586,29 @@ async function editRecord(i){
  preview.style.display="none";
  preview.src="";
 
- if(records[i].coverId){
+  if(records[i].coverId && authToken){
   try{
-   const file=await loadCover(records[i].coverId);
+   const imageUrl =
+    "https://cultflowers.net/discogs-api/vinyl-image.php?id=" +
+    encodeURIComponent(records[i].coverId);
 
-   if(file){
-    preview.src=URL.createObjectURL(file);
-    preview.style.display="block";
+   const response = await fetch(imageUrl,{
+    headers:{
+     "Authorization":"Bearer "+authToken
+    },
+    cache:"no-store"
+   });
+
+   if(!response.ok){
+    throw new Error("HTTP "+response.status);
    }
+
+   const imageBlob = await response.blob();
+   preview.src = URL.createObjectURL(imageBlob);
+   preview.style.display = "block";
+
   }catch(e){
+   console.error("画像読み込みエラー:",e);
    alert("ジャケット画像を読み込めませんでした。");
   }
  }
@@ -1020,12 +1113,61 @@ async function testDiscogsConnection(){
   }
 }
 
-render();
+
+let authToken = null;
+
+async function login(){
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if(!password){
+    message.textContent = "パスワードを入力してください。";
+    return;
+  }
+
+  message.textContent = "ログインしています...";
+
+  try{
+    const response = await fetch(
+      "https://cultflowers.net/discogs-api/vinyl-login.php",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({password: password})
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok || !data.token){
+      throw new Error("ログインに失敗しました。");
+    }
+
+    authToken = data.token;
+
+await loadRecordsFromServer();
+
+document.getElementById("loginScreen").style.display = "none";
+document.getElementById("appScreen").style.display = "block";
+
+document.getElementById("loginPassword").value = "";
+message.textContent = "";
+
+await render();
+
+  }catch(error){
+    console.error("Login error:", error);
+    message.textContent = "ログインできませんでした。パスワードを確認してください。";
+  }
+}
+
 </script>
 
 <button onclick="testDiscogsConnection()" style="margin:20px;padding:12px;">
   Discogs接続テスト
 </button>
- 
+</div> 
 </body>
 </html>

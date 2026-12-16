@@ -525,42 +525,72 @@ document.getElementById("tracklist").addEventListener("input",()=>{
  discogsTracklistData=[];
 });
 
+
 async function addRecord(){
  const data=getFormData();
+
  if(!data.artist||!data.album){
   alert("アーティスト名とタイトルを入力してください");
   return;
  }
 
-const file=
+ const file=
   document.getElementById("coverImage").files[0] ||
   document.getElementById("cameraImage").files[0];
 
-const coverFile=file||discogsCoverBlob;
+ const coverFile=file||discogsCoverBlob;
 
  try{
-  await imageDBReady;
-
-  if(editingIndex===null){
-   if(coverFile){
- data.coverId=crypto.randomUUID();
- await saveCover(data.coverId,coverFile);
-}
-   records.push(data);
-  }else{
-   const updated={...records[editingIndex],...data};
-
-   if(coverFile){
- updated.coverId=updated.coverId||crypto.randomUUID();
- await saveCover(updated.coverId,coverFile);
-}
-
-   records[editingIndex]=updated;
-   editingIndex=null;
+  if(!authToken){
+   throw new Error("ログインが必要です。");
   }
 
-  saveRecords();
+  const formData=new FormData();
+
+  formData.append("action","save");
+
+  if(editingIndex!==null){
+   const existing=records[editingIndex];
+
+   if(!existing.record_id){
+    throw new Error("レコードIDを確認できません。");
+   }
+
+   formData.append("record_id",existing.record_id);
+   data.record_id=existing.record_id;
+  }
+
+  formData.append("record",JSON.stringify(data));
+
+  if(coverFile){
+   formData.append("image",coverFile,"cover.jpg");
+  }
+
+  const response=await fetch(
+   "https://cultflowers.net/discogs-api/vinyl-save.php",
+   {
+    method:"POST",
+    headers:{
+     "Authorization":"Bearer "+authToken
+    },
+    body:formData
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.message||"保存できませんでした。");
+  }
+
+  await loadRecordsFromServer();
+
+  editingIndex=null;
+  discogsCoverBlob=null;
+  discogsTracklistData=[];
+
   clearForm();
+
   document.getElementById("coverImage").value="";
   document.getElementById("cameraImage").value="";
   document.getElementById("jacketPreview").style.display="none";
@@ -568,10 +598,14 @@ const coverFile=file||discogsCoverBlob;
   document.getElementById("formTitle").textContent="レコードを登録";
   document.getElementById("saveButton").textContent="登録する";
   document.getElementById("cancelButton").style.display="none";
+
   render();
 
+  alert(result.message||"レコードを保存しました。");
+
  }catch(e){
-  alert("画像またはレコードを保存できませんでした。もう一度お試しください。");
+  console.error("レコード保存エラー:",e);
+  alert("保存できませんでした。\n"+e.message);
  }
 }
 

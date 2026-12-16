@@ -353,8 +353,9 @@ async function render(){
     }
 
     const imageBlob = await response.blob();
-    console.log("画像データ確認:", imageBlob.type, imageBlob.size);
-    const imageObjectUrl = URL.createObjectURL(imageBlob);
+console.log("画像データ確認:", imageBlob.type, imageBlob.size);
+const imageObjectUrl = URL.createObjectURL(imageBlob);
+console.log("画像URL:", imageObjectUrl);
 
     imageHtml = `
       <img

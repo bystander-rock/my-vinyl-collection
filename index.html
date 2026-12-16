@@ -160,10 +160,25 @@ small{color:#666}
   style="display:none;"
 >
 
+<input
+  id="imageOnlyFile"
+  type="file"
+accept="image/*"
+onchange="replaceImageOnly()"
+  accept="image/*"
+  style="display:none;"
+>
+
 <img
   id="jacketPreview"
   style="display:none; max-width:180px; margin:10px 0; border-radius:6px;"
 >
+
+<div id="imageOnlyControls" style="display:none; margin:10px 0;">
+  <button type="button" onclick="document.getElementById('imageOnlyFile').click()">画像だけ差し替える</button>
+  <button type="button" class="secondary" onclick="removeImageOnly()">画像だけ削除する</button>
+</div>
+
 
 <button id="saveButton" onclick="addRecord()">登録する</button>
 <button id="cancelButton" class="cancel" onclick="cancelEdit()" style="display:none">編集をキャンセル</button>
@@ -598,6 +613,7 @@ async function addRecord(){
   document.getElementById("formTitle").textContent="レコードを登録";
   document.getElementById("saveButton").textContent="登録する";
   document.getElementById("cancelButton").style.display="none";
+  await editRecord(editingIndex);
 
   render();
 
@@ -621,6 +637,14 @@ async function editRecord(i){
  document.getElementById("cameraImage").value="";
  preview.style.display="none";
  preview.src="";
+  
+const imageControls=document.getElementById("imageOnlyControls");
+
+imageControls.style.display="block";
+
+const removeImageButton=imageControls.querySelectorAll("button")[1];
+
+removeImageButton.style.display=records[i].coverId ? "inline-block" : "none";
 
   if(records[i].coverId && authToken){
   try{
@@ -655,23 +679,183 @@ async function editRecord(i){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
+
+async function replaceImageOnly(){
+ if(editingIndex===null){
+  alert("先にレコードを編集してください。");
+  return;
+ }
+
+ const record=records[editingIndex];
+
+ const file=document.getElementById("imageOnlyFile").files[0];
+  
+ if(!file){
+  alert("差し替える画像を選択してください。");
+  return;
+ }
+
+ if(!confirm("ジャケット画像だけを差し替えますか？")){
+  return;
+ }
+
+ try{
+  const formData=new FormData();
+  formData.append("action","replace_image");
+  formData.append("record_id",record.record_id);
+  formData.append("image",file,"cover.jpg");
+
+  const response=await fetch(
+   "https://cultflowers.net/discogs-api/vinyl-save.php",
+   {
+    method:"POST",
+    headers:{
+     "Authorization":"Bearer "+authToken
+    },
+    body:formData
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.message||"画像を差し替えられませんでした。");
+  }
+
+  await loadRecordsFromServer();
+
+  document.getElementById("coverImage").value="";
+  document.getElementById("cameraImage").value="";
+  document.getElementById("imageOnlyFile").value="";
+  document.getElementById("jacketPreview").style.display="none";
+  document.getElementById("jacketPreview").src="";
+
+  await editRecord(editingIndex);
+  render();
+
+  alert("ジャケット画像を差し替えました。");
+
+ }catch(e){
+  console.error("画像差し替えエラー:",e);
+  alert("画像を差し替えられませんでした。\n"+e.message);
+ }
+}
+
+async function removeImageOnly(){
+ if(editingIndex===null){
+  alert("先にレコードを編集してください。");
+  return;
+ }
+
+ const record=records[editingIndex];
+
+ if(!record.record_id||!record.coverId){
+  alert("削除する画像が見つかりません。");
+  return;
+ }
+
+ if(!confirm("ジャケット画像だけを削除しますか？\nレコード情報は残ります。")){
+  return;
+ }
+
+ try{
+  const formData=new FormData();
+  formData.append("action","remove_image");
+  formData.append("record_id",record.record_id);
+
+  const response=await fetch(
+   "https://cultflowers.net/discogs-api/vinyl-save.php",
+   {
+    method:"POST",
+    headers:{
+     "Authorization":"Bearer "+authToken
+    },
+    body:formData
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.message||"画像を削除できませんでした。");
+  }
+
+  await loadRecordsFromServer();
+
+    await editRecord(editingIndex);
+
+  render();
+
+  alert("ジャケット画像を削除しました。");
+
+ }catch(e){
+  console.error("画像削除エラー:",e);
+  alert("画像を削除できませんでした。\n"+e.message);
+ }
+}
+
 function cancelEdit(){
  editingIndex=null;
  clearForm();
  document.getElementById("formTitle").textContent="レコードを登録";
  document.getElementById("saveButton").textContent="登録する";
  document.getElementById("cancelButton").style.display="none";
+document.getElementById("imageOnlyControls").style.display="none";
 }
 
-function removeRecord(i){
- if(confirm("このレコードを削除しますか？")){
-  records.splice(i,1);
-  if(editingIndex===i) cancelEdit();
-  saveRecords();
+
+async function removeRecord(i){
+ const record=records[i];
+
+ if(!record||!record.record_id){
+  alert("削除するレコードを確認できません。");
+  return;
+ }
+
+ if(!confirm("このレコードを削除しますか？\nこの操作は取り消せません。")){
+  return;
+ }
+
+ try{
+  if(!authToken){
+   throw new Error("ログインが必要です。");
+  }
+
+  const formData=new FormData();
+  formData.append("action","delete");
+  formData.append("record_id",record.record_id);
+
+  const response=await fetch(
+   "https://cultflowers.net/discogs-api/vinyl-save.php",
+   {
+    method:"POST",
+    headers:{
+     "Authorization":"Bearer "+authToken
+    },
+    body:formData
+   }
+  );
+
+  const result=await response.json();
+
+  if(!response.ok||!result.success){
+   throw new Error(result.message||"削除できませんでした。");
+  }
+
+  if(editingIndex===i){
+   cancelEdit();
+  }
+
+  await loadRecordsFromServer();
   render();
+
+  alert("レコードを削除しました。");
+
+ }catch(e){
+  console.error("レコード削除エラー:",e);
+  alert("削除できませんでした。\n"+e.message);
  }
 }
-
 
 async function exportRecords(){
  try{

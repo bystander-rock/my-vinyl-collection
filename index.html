@@ -384,26 +384,33 @@ console.log("画像URL:", imageObjectUrl);
   }
 }
   
+
 const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
    ?`<details>
       <summary>収録曲（${r.tracklistData.filter(track=>track.position).length}曲）</summary>
-      <ol>
-       ${r.tracklistData.map((track,trackIndex)=>{
-        if(!track.position){
- return `<li style="list-style:none; font-weight:bold; margin-left:-20px; counter-increment:none;">${escapeText(track.title)}</li>`;
-}
+      <div>
+       ${(()=>{
+        let trackNumber=0;
 
-        const artists=(track.artists||[]).map((artist,artistIndex)=>
-         `<a href="#" onclick="searchTrackArtist(${i},${trackIndex},${artistIndex}); return false;">${escapeText(artist.name)}</a>`
-        ).join(", ");
+        return r.tracklistData.map((track,trackIndex)=>{
+         if(!track.position){
+          return `<div style="font-weight:bold; margin:10px 0 4px;">${escapeText(track.title)}</div>`;
+         }
 
-        const duration=track.duration
-         ?` <span style="color:#888;">(${escapeText(track.duration)})</span>`
-         :"";
+         trackNumber++;
 
-        return `<li>${artists?artists+" — ":""}${escapeText(track.title)}${duration}</li>`;
-       }).join("")}
-      </ol>
+         const artists=(track.artists||[]).map((artist,artistIndex)=>
+          `<a href="#" onclick="searchTrackArtist(${i},${trackIndex},${artistIndex}); return false;">${escapeText(artist.name)}</a>`
+         ).join(", ");
+
+         const duration=track.duration
+          ?` <span style="color:#888;">(${escapeText(track.duration)})</span>`
+          :"";
+
+         return `<div style="margin:3px 0;">${trackNumber}. ${artists?artists+" — ":""}${escapeText(track.title)}${duration}</div>`;
+        }).join("");
+       })()}
+      </div>
      </details>`
    :"";
   

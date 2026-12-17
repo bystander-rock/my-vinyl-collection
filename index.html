@@ -383,16 +383,25 @@ console.log("画像URL:", imageObjectUrl);
     console.error("画像を読み込めませんでした",e);
   }
 }
-  const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
+  
+const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
    ?`<details>
-      <summary>収録曲（${r.tracklistData.length}曲）</summary>
+      <summary>収録曲（${r.tracklistData.filter(track=>track.position).length}曲）</summary>
       <ol>
        ${r.tracklistData.map((track,trackIndex)=>{
+        if(!track.position){
+         return `<li style="list-style:none; font-weight:bold; margin-left:-20px;">${escapeText(track.title)}</li>`;
+        }
+
         const artists=(track.artists||[]).map((artist,artistIndex)=>
          `<a href="#" onclick="searchTrackArtist(${i},${trackIndex},${artistIndex}); return false;">${escapeText(artist.name)}</a>`
         ).join(", ");
 
-        return `<li>${artists?artists+" — ":""}${escapeText(track.title)}</li>`;
+        const duration=track.duration
+         ?` <span style="color:#888;">(${escapeText(track.duration)})</span>`
+         :"";
+
+        return `<li>${artists?artists+" — ":""}${escapeText(track.title)}${duration}</li>`;
        }).join("")}
       </ol>
      </details>`
@@ -1189,6 +1198,8 @@ async function getDiscogsReleaseDetails(releaseId){
   }
 
   const data=await response.json();
+
+  console.log("Discogs収録曲データ:", data.tracklist);
 
   document.getElementById("artist").value=
    data.artists?.map(a=>a.name).join(", ")||"";

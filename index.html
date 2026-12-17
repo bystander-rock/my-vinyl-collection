@@ -45,7 +45,13 @@ small{color:#666}
 <h1>MY VINYL COLLECTION</h1>
 <p>レコードコレクション管理</p>
 
-<section class="card">
+<nav style="display:flex; gap:8px; margin:16px 0;">
+  <button type="button" onclick="showSection('collection')">コレクション</button>
+  <button type="button" onclick="showSection('form')">レコード登録</button>
+  <button type="button" onclick="showSection('backup')">バックアップ</button>
+</nav>
+
+<section id="recordFormSection" class="card" style="display:none;">
 <h2 id="formTitle">レコードを登録</h2>
 <input id="artist" placeholder="アーティスト名">
 <input id="album" placeholder="アルバム・タイトル">
@@ -184,7 +190,7 @@ onchange="replaceImageOnly()"
 <button id="cancelButton" class="cancel" onclick="cancelEdit()" style="display:none">編集をキャンセル</button>
 </section>
 
-<section class="card">
+<section id="backupSection" class="card" style="display:none;">
 <h2>データのバックアップ</h2>
 <button onclick="exportRecords()">バックアップを保存する</button>
 <p>保存済みのバックアップファイルから復元できます。</p>
@@ -192,7 +198,7 @@ onchange="replaceImageOnly()"
 <button class="secondary" onclick="importRecords()">バックアップから復元する</button>
 </section>
 
-<section class="card">
+<section id="collectionSection" class="card">
 <h2>コレクション</h2>
 <p id="total">登録枚数：0枚 / 評価額合計：0円</p>
 <div style="display:flex; gap:8px; margin:12px 0;">
@@ -216,6 +222,18 @@ onchange="replaceImageOnly()"
 
 <script>
 let records=[];
+function showSection(section){
+
+  document.getElementById("collectionSection").style.display =
+    section === "collection" ? "block" : "none";
+
+  document.getElementById("recordFormSection").style.display =
+    section === "form" ? "block" : "none";
+
+  document.getElementById("backupSection").style.display =
+    section === "backup" ? "block" : "none";
+
+}
 let editingIndex=null;
 let recordsLoadedFromServer = false;
 
@@ -1391,6 +1409,8 @@ document.getElementById("appScreen").style.display = "block";
 
 document.getElementById("loginPassword").value = "";
 message.textContent = "";
+
+showSection("collection");
 
 await render();
 

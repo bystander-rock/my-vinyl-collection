@@ -191,6 +191,51 @@ small{color:#666}
   }
 }
 
+/* メニューをテキストリンク風にする */
+.desktop-menu button,
+.mobile-dropdown button{
+  background:transparent;
+  color:#333;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  font-size:13px;
+  font-weight:normal;
+  cursor:pointer;
+}
+
+/* PCメニュー */
+.desktop-menu button{
+  width:auto;
+  padding:8px 5px;
+  margin:0 3px;
+  white-space:nowrap;
+}
+
+/* マウスを乗せたとき */
+.desktop-menu button:hover,
+.mobile-dropdown button:hover{
+  color:#999;
+  background:transparent;
+}
+
+/* スマホメニュー */
+.mobile-dropdown button{
+  display:block;
+  width:100%;
+  padding:10px 8px;
+  margin:0;
+  text-align:left;
+}
+
+/* スマホのメニューアイコン */
+.menu-toggle{
+  background:transparent;
+  color:#222;
+  border:none;
+  box-shadow:none;
+}
+
 </style>
 </head>
 <body>

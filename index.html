@@ -390,8 +390,8 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
       <ol>
        ${r.tracklistData.map((track,trackIndex)=>{
         if(!track.position){
-         return `<li style="list-style:none; font-weight:bold; margin-left:-20px;">${escapeText(track.title)}</li>`;
-        }
+ return `<li style="list-style:none; font-weight:bold; margin-left:-20px; counter-increment:none;">${escapeText(track.title)}</li>`;
+}
 
         const artists=(track.artists||[]).map((artist,artistIndex)=>
          `<a href="#" onclick="searchTrackArtist(${i},${trackIndex},${artistIndex}); return false;">${escapeText(artist.name)}</a>`

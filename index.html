@@ -743,7 +743,10 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
   return `
   <div class="record">
   ${imageHtml}
-  <b><a href="#" onclick="searchArtist(${i}); return false;">${escapeText(r.artist)}</a> — ${escapeText(r.album)}</b><br>
+  <b<b>
+${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((name,artistIndex)=>`<a href="#" onclick="searchArtistPart(${i},${artistIndex}); return false;">${escapeText(name)}</a>`).join(", ")}
+ — ${escapeText(r.album)}
+</b><br>
   <small>
   ${escapeText(r.format)} /
   ${escapeText(r.label)} /
@@ -771,6 +774,20 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
 
 function searchArtist(index){
  const artist=records[index]?.artist;
+
+ if(!artist){
+  return;
+ }
+
+ document.getElementById("searchInput").value=artist;
+ render();
+}
+
+function searchArtistPart(recordIndex,artistIndex){
+ const artist=records[recordIndex]?.artist
+  ?.split(",")
+  .map(name=>name.trim())
+  .filter(Boolean)[artistIndex];
 
  if(!artist){
   return;

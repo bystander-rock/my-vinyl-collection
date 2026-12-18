@@ -286,6 +286,15 @@ body.editing-modal{
   overscroll-behavior:contain;
 }
 
+/* ログイン状態の確認が終わるまで画面を隠す */
+body{
+  visibility:hidden;
+}
+
+body.app-ready{
+  visibility:visible;
+}
+
 </style>
 </head>
 <body>
@@ -596,10 +605,12 @@ async function loadRecordsFromServer(){
     recordsLoadedFromServer = true;
 }
 
+
 async function restoreLogin(){
   const savedToken = sessionStorage.getItem("vinylAuthToken");
 
   if(!savedToken){
+    document.body.classList.add("app-ready");
     return;
   }
 
@@ -615,7 +626,7 @@ async function restoreLogin(){
 
     await render();
 
-    }catch(error){
+  }catch(error){
     console.error("自動ログインに失敗しました:", error);
 
     if(error.authExpired){
@@ -625,6 +636,9 @@ async function restoreLogin(){
       document.getElementById("loginMessage").textContent =
         "サーバーに接続できませんでした。時間をおいて再読み込みしてください。";
     }
+
+  }finally{
+    document.body.classList.add("app-ready");
   }
 }
 

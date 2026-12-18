@@ -504,12 +504,13 @@ onchange="replaceImageOnly()"
   <input
     id="searchInput"
     type="search"
+    onkeydown="if(event.key==='Enter'){performSearch()}"
     placeholder="アーティスト名・タイトル・品番で検索"
     style="flex:1 1 0; width:0; min-width:0; box-sizing:border-box;"
   >
   <button
     type="button"
-    onclick="render()"
+    onclick="performSearch()"
     style="flex:0 0 90px; width:90px; box-sizing:border-box;"
   >検索</button>
 </div>
@@ -521,7 +522,21 @@ onchange="replaceImageOnly()"
 
 <script>
 let records=[];
-function showSection(section){
+
+function showSection(section, addHistory=true){
+
+  // コレクションに戻ったときは検索を解除
+  // ただしブラウザの戻る・進む操作では解除しない
+  if(section === "collection" && addHistory){
+    document.getElementById("searchInput").value = "";
+  }
+
+  currentSection = section;
+
+  // 画面状態を履歴に保存
+  if(addHistory){
+    saveAppHistory();
+  }
 
   document.getElementById("collectionSection").style.display =
     section === "collection" ? "block" : "none";
@@ -531,6 +546,11 @@ function showSection(section){
 
   document.getElementById("backupSection").style.display =
     section === "backup" ? "block" : "none";
+
+  // コレクション画面を更新
+  if(section === "collection"){
+    render();
+  }
 
   // スマホ用メニューを閉じる
   document.getElementById("appMenu").style.display = "none";
@@ -549,6 +569,72 @@ function toggleMenu(){
   }
 
 }
+
+
+let currentSection = "collection";
+
+// 現在の画面状態を履歴に保存
+function saveAppHistory(){
+  history.pushState({
+    vinylApp: true,
+    section: currentSection,
+    query: document.getElementById("searchInput").value
+  }, "");
+}
+
+// アプリ起動時の履歴を初期設定
+function initializeAppHistory(){
+  currentSection = "collection";
+
+  history.replaceState({
+    vinylApp: true,
+    section: "collection",
+    query: ""
+  }, "");
+}
+
+// ブラウザの戻る・進むに対応
+window.addEventListener("popstate", async function(event){
+
+  if(!event.state || !event.state.vinylApp){
+    return;
+  }
+
+  currentSection = event.state.section;
+
+  document.getElementById("searchInput").value =
+    event.state.query || "";
+
+  // 編集モーダルを開く履歴の場合
+  if(event.state.modal){
+    await editRecord(event.state.recordIndex);
+    return;
+  }
+
+  // 編集モーダルが開いている場合は閉じる
+  if(document.body.classList.contains("editing-modal")){
+    editingIndex = null;
+    clearForm();
+
+    document.getElementById("formTitle").textContent =
+      "レコードを登録";
+
+    document.getElementById("saveButton").textContent =
+      "登録する";
+
+    document.getElementById("cancelButton").style.display =
+      "none";
+
+    document.getElementById("imageOnlyControls").style.display =
+      "none";
+
+    closeEditModal();
+  }
+
+  showSection(currentSection, false);
+
+  await render();
+});
 
 let editingIndex=null;
 let editModalScrollY = 0;
@@ -618,6 +704,8 @@ async function restoreLogin(){
 
   try{
     await loadRecordsFromServer();
+
+    initializeAppHistory();
 
     document.getElementById("loginScreen").style.display = "none";
     document.getElementById("appScreen").style.display = "block";
@@ -700,6 +788,12 @@ function escapeText(s){
 
 function saveRecords(){
  localStorage.setItem("vinylRecords",JSON.stringify(records));
+}
+
+// 検索を実行して履歴に保存
+function performSearch(){
+  saveAppHistory();
+  render();
 }
 
 async function render(){
@@ -837,6 +931,8 @@ function searchArtist(index){
  }
 
  document.getElementById("searchInput").value=artist;
+ currentSection = "collection";
+ saveAppHistory();
  render();
 }
 
@@ -851,6 +947,8 @@ function searchArtistPart(recordIndex,artistIndex){
  }
 
  document.getElementById("searchInput").value=artist;
+ currentSection = "collection";
+ saveAppHistory();
  render();
 }
 
@@ -864,6 +962,8 @@ function searchTrackArtist(recordIndex,trackIndex,artistIndex){
  }
 
  document.getElementById("searchInput").value=artist;
+ currentSection = "collection";
+ saveAppHistory();
  render();
 }
 
@@ -1033,8 +1133,9 @@ async function addRecord(){
 
     await render();
 
-  if(wasEditing){
+    if(wasEditing){
     closeEditModal();
+    history.back();
   }
 
   alert(result.message||"レコードを保存しました。");
@@ -1048,6 +1149,14 @@ async function addRecord(){
 async function editRecord(i){
  if(!document.body.classList.contains("editing-modal")){
    editModalScrollY = window.scrollY;
+
+   history.pushState({
+     vinylApp: true,
+     section: currentSection,
+     query: document.getElementById("searchInput").value,
+     modal: true,
+     recordIndex: i
+   }, "");
  }
 
  discogsCoverBlob=null;
@@ -1246,8 +1355,9 @@ function cancelEdit(){
   document.getElementById("cancelButton").style.display="none";
   document.getElementById("imageOnlyControls").style.display="none";
 
-  if(wasModal){
+    if(wasModal){
     closeEditModal();
+    history.back();
   }
 }
 
@@ -1818,6 +1928,8 @@ async function login(){
     authToken = data.token;
 
 await loadRecordsFromServer();
+
+initializeAppHistory();
 
 sessionStorage.setItem("vinylAuthToken", authToken);
 

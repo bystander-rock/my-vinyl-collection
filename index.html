@@ -268,8 +268,11 @@ body.editing-modal::before{
     left:10px;
     transform:none;
     width:calc(100% - 20px);
-    max-height:calc(100vh - 20px);
-    padding:16px;
+    max-height:calc(100dvh - 20px);
+    padding:16px 16px calc(28px + env(safe-area-inset-bottom));
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    box-sizing:border-box;
   }
 }
 
@@ -969,7 +972,9 @@ async function addRecord(){
 }
 
 async function editRecord(i){
- editModalScrollY = window.scrollY;
+ if(!document.body.classList.contains("editing-modal")){
+   editModalScrollY = window.scrollY;
+ }
 
  discogsCoverBlob=null;
  editingIndex=i;
@@ -1024,7 +1029,6 @@ removeImageButton.style.display=records[i].coverId ? "inline-block" : "none";
  document.getElementById("formTitle").textContent="レコードを編集";
  document.getElementById("saveButton").textContent="変更を保存する";
  document.getElementById("cancelButton").style.display="block";
- window.scrollTo({top:0,behavior:"smooth"});
 }
 
 
@@ -1150,7 +1154,11 @@ function closeEditModal(){
   form.classList.remove("edit-modal");
   form.style.display="none";
 
-  window.scrollTo(0, editModalScrollY);
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      window.scrollTo(0, editModalScrollY);
+    });
+  });
 }
 
 function cancelEdit(){

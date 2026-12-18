@@ -539,6 +539,7 @@ function toggleMenu(){
 }
 
 let editingIndex=null;
+let editModalScrollY = 0;
 let recordsLoadedFromServer = false;
 
 async function loadRecordsFromServer(){
@@ -968,6 +969,8 @@ async function addRecord(){
 }
 
 async function editRecord(i){
+ editModalScrollY = window.scrollY;
+
  discogsCoverBlob=null;
  editingIndex=i;
  fillForm(records[i]);
@@ -1146,6 +1149,8 @@ function closeEditModal(){
   document.body.classList.remove("editing-modal");
   form.classList.remove("edit-modal");
   form.style.display="none";
+
+  window.scrollTo(0, editModalScrollY);
 }
 
 function cancelEdit(){

@@ -561,9 +561,19 @@ async function loadRecordsFromServer(){
     }
   );
 
+    if(response.status === 401 || response.status === 403){
+    const error = new Error("ログインの有効期限が切れています。");
+    error.authExpired = true;
+    throw error;
+  }
+
+  if(!response.ok){
+    throw new Error("サーバーに接続できませんでした。");
+  }
+
   const data = await response.json();
 
-  if(!response.ok || !data.success || !Array.isArray(data.records)){
+  if(!data.success || !Array.isArray(data.records)){
     throw new Error("レコードを取得できませんでした。");
   }
 
@@ -583,8 +593,41 @@ async function loadRecordsFromServer(){
     };
   });
 
-  recordsLoadedFromServer = true;
+    recordsLoadedFromServer = true;
 }
+
+async function restoreLogin(){
+  const savedToken = sessionStorage.getItem("vinylAuthToken");
+
+  if(!savedToken){
+    return;
+  }
+
+  authToken = savedToken;
+
+  try{
+    await loadRecordsFromServer();
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("appScreen").style.display = "block";
+
+    showSection("collection");
+
+    await render();
+
+    }catch(error){
+    console.error("自動ログインに失敗しました:", error);
+
+    if(error.authExpired){
+      authToken = null;
+      sessionStorage.removeItem("vinylAuthToken");
+    }else{
+      document.getElementById("loginMessage").textContent =
+        "サーバーに接続できませんでした。時間をおいて再読み込みしてください。";
+    }
+  }
+}
+
 let discogsCoverBlob=null;
 let discogsTracklistData=[];
 
@@ -1762,6 +1805,8 @@ async function login(){
 
 await loadRecordsFromServer();
 
+sessionStorage.setItem("vinylAuthToken", authToken);
+
 document.getElementById("loginScreen").style.display = "none";
 document.getElementById("appScreen").style.display = "block";
 
@@ -1776,6 +1821,12 @@ await render();
     console.error("Login error:", error);
     message.textContent = "ログインできませんでした。パスワードを確認してください。";
   }
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", restoreLogin);
+}else{
+  restoreLogin();
 }
 
 </script>

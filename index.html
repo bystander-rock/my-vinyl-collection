@@ -236,6 +236,43 @@ small{color:#666}
   box-shadow:none;
 }
 
+
+/* 編集専用モーダル */
+body.editing-modal::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+  z-index:1000;
+}
+
+#recordFormSection.edit-modal{
+  display:block !important;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:calc(100% - 40px);
+  max-width:850px;
+  max-height:calc(100vh - 40px);
+  overflow-y:auto;
+  margin:0;
+  box-sizing:border-box;
+  z-index:1001;
+  background:white;
+}
+
+@media(max-width:600px){
+  #recordFormSection.edit-modal{
+    top:10px;
+    left:10px;
+    transform:none;
+    width:calc(100% - 20px);
+    max-height:calc(100vh - 20px);
+    padding:16px;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -834,6 +871,7 @@ document.getElementById("tracklist").addEventListener("input",()=>{
 
 async function addRecord(){
  const data=getFormData();
+ const wasEditing = editingIndex !== null;
 
  if(!data.artist||!data.album){
   alert("アーティスト名とタイトルを入力してください");
@@ -905,7 +943,11 @@ async function addRecord(){
   document.getElementById("saveButton").textContent="登録する";
   document.getElementById("cancelButton").style.display="none";
 
-  render();
+    await render();
+
+  if(wasEditing){
+    closeEditModal();
+  }
 
   alert(result.message||"レコードを保存しました。");
 
@@ -920,7 +962,8 @@ async function editRecord(i){
  editingIndex=i;
  fillForm(records[i]);
 
-showSection("form");
+document.body.classList.add("editing-modal");
+document.getElementById("recordFormSection").classList.add("edit-modal");
 
  const preview=document.getElementById("jacketPreview");
  const fileInput=document.getElementById("coverImage");
@@ -1086,13 +1129,29 @@ async function removeImageOnly(){
  }
 }
 
+
+function closeEditModal(){
+  const form=document.getElementById("recordFormSection");
+
+  document.body.classList.remove("editing-modal");
+  form.classList.remove("edit-modal");
+  form.style.display="none";
+}
+
 function cancelEdit(){
- editingIndex=null;
- clearForm();
- document.getElementById("formTitle").textContent="レコードを登録";
- document.getElementById("saveButton").textContent="登録する";
- document.getElementById("cancelButton").style.display="none";
-document.getElementById("imageOnlyControls").style.display="none";
+  const wasModal=document.body.classList.contains("editing-modal");
+
+  editingIndex=null;
+  clearForm();
+
+  document.getElementById("formTitle").textContent="レコードを登録";
+  document.getElementById("saveButton").textContent="登録する";
+  document.getElementById("cancelButton").style.display="none";
+  document.getElementById("imageOnlyControls").style.display="none";
+
+  if(wasModal){
+    closeEditModal();
+  }
 }
 
 

@@ -273,6 +273,16 @@ body.editing-modal::before{
   }
 }
 
+/* 編集モーダル表示中は背面をスクロールさせない */
+body.editing-modal{
+  overflow:hidden;
+}
+
+/* モーダル内のスクロールを背面に伝えない */
+#recordFormSection.edit-modal{
+  overscroll-behavior:contain;
+}
+
 </style>
 </head>
 <body>

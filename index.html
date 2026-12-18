@@ -528,8 +528,9 @@ function showSection(section, addHistory=true){
   // コレクションに戻ったときは検索を解除
   // ただしブラウザの戻る・進む操作では解除しない
   if(section === "collection" && addHistory){
-    document.getElementById("searchInput").value = "";
-  }
+  document.getElementById("searchInput").value = "";
+  sessionStorage.removeItem("vinylSearchQuery");
+}
 
   currentSection = section;
 
@@ -575,10 +576,15 @@ let currentSection = "collection";
 
 // 現在の画面状態を履歴に保存
 function saveAppHistory(){
+  const query = document.getElementById("searchInput").value;
+
+  // 検索キーワードを保存
+  sessionStorage.setItem("vinylSearchQuery", query);
+
   history.pushState({
     vinylApp: true,
     section: currentSection,
-    query: document.getElementById("searchInput").value
+    query: query
   }, "");
 }
 
@@ -586,10 +592,17 @@ function saveAppHistory(){
 function initializeAppHistory(){
   currentSection = "collection";
 
+  // 前回の検索キーワードを復元
+  const savedQuery =
+    sessionStorage.getItem("vinylSearchQuery") || "";
+
+  document.getElementById("searchInput").value =
+    savedQuery;
+
   history.replaceState({
     vinylApp: true,
     section: "collection",
-    query: ""
+    query: savedQuery
   }, "");
 }
 
@@ -710,7 +723,7 @@ async function restoreLogin(){
     document.getElementById("loginScreen").style.display = "none";
     document.getElementById("appScreen").style.display = "block";
 
-    showSection("collection");
+    showSection("collection", false);
 
     await render();
 

@@ -323,6 +323,36 @@ body.app-ready{
   <p id="loginMessage" style="color:#c00;"></p>
 </div>
 
+<!-- パスワード再設定画面 -->
+<div id="resetPasswordScreen" class="card"
+     style="display:none; max-width:400px; margin:60px auto;">
+
+  <h2>パスワード再設定</h2>
+
+  <p>新しいパスワードを入力してください。</p>
+
+  <input
+    id="newPassword"
+    type="password"
+    placeholder="新しいパスワード"
+    autocomplete="new-password"
+  >
+
+  <input
+    id="confirmNewPassword"
+    type="password"
+    placeholder="新しいパスワード（確認）"
+    autocomplete="new-password"
+  >
+
+  <button type="button" onclick="completePasswordReset()">
+    パスワードを変更する
+  </button>
+
+  <p id="resetPasswordMessage" style="color:#c00;"></p>
+
+</div>
+
 <div id="appScreen" style="display:none;">
 <main>
 <header class="app-header">
@@ -721,8 +751,26 @@ async function loadRecordsFromServer(){
     recordsLoadedFromServer = true;
 }
 
+let passwordResetToken = null;
 
 async function restoreLogin(){
+
+  // メールの再設定リンクを確認
+  const params = new URLSearchParams(window.location.search);
+  const resetToken = params.get("reset_token");
+
+  if(resetToken){
+
+    passwordResetToken = resetToken;
+
+    document.getElementById("loginScreen").style.display = "none";
+    document.getElementById("appScreen").style.display = "none";
+    document.getElementById("resetPasswordScreen").style.display = "block";
+
+    document.body.classList.add("app-ready");
+    return;
+  }
+
   const savedToken = sessionStorage.getItem("vinylAuthToken");
 
   if(!savedToken){
@@ -2063,6 +2111,89 @@ async function requestPasswordReset(){
 
     message.textContent =
       "メールを送信できませんでした。時間をおいて再度お試しください。";
+
+  }
+}
+
+// 新しいパスワードを設定
+async function completePasswordReset(){
+
+  const password =
+    document.getElementById("newPassword").value;
+
+  const confirmPassword =
+    document.getElementById("confirmNewPassword").value;
+
+  const message =
+    document.getElementById("resetPasswordMessage");
+
+  if(!password || !confirmPassword){
+    message.textContent = "両方の欄に入力してください。";
+    return;
+  }
+
+  if(password.length < 12){
+    message.textContent = "パスワードは12文字以上にしてください。";
+    return;
+  }
+
+  if(password !== confirmPassword){
+    message.textContent = "パスワードが一致しません。";
+    return;
+  }
+
+  if(!passwordResetToken){
+    message.textContent = "再設定リンクが無効です。メールから開き直してください。";
+    return;
+  }
+
+  message.textContent = "パスワードを変更しています...";
+
+  try{
+
+    const response = await fetch(
+      "https://cultflowers.net/discogs-api/vinyl-password-reset-complete.php",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          token: passwordResetToken,
+          password: password
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(data.message || "パスワードの変更に失敗しました。");
+    }
+
+    alert("パスワードを変更しました。新しいパスワードでログインしてください。");
+
+    passwordResetToken = null;
+
+    document.getElementById("newPassword").value = "";
+    document.getElementById("confirmNewPassword").value = "";
+
+    document.getElementById("resetPasswordScreen").style.display = "none";
+    document.getElementById("loginScreen").style.display = "block";
+
+    document.getElementById("loginMessage").textContent = "";
+
+    window.history.replaceState(
+      {},
+      document.title,
+      window.location.pathname
+    );
+
+  }catch(error){
+
+    console.error("Password reset completion error:", error);
+
+    message.textContent = error.message;
 
   }
 }

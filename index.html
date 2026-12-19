@@ -657,12 +657,15 @@ function toggleMenu(){
 
   const menu = document.getElementById("appMenu");
 
-  alert("メニューのボタンが反応しています");
-
   menu.classList.toggle("open");
 
-}
+  if(menu.classList.contains("open")){
+    menu.style.display = "flex";
+  }else{
+    menu.style.display = "none";
+  }
 
+}
 
 let currentSection = "collection";
 

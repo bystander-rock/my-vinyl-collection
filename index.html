@@ -312,6 +312,14 @@ body.app-ready{
 
   <button type="button" onclick="login()">ログイン</button>
 
+  <button
+    type="button"
+    onclick="requestPasswordReset()"
+    style="margin-top:10px;"
+  >
+    パスワードを忘れた場合
+  </button>
+
   <p id="loginMessage" style="color:#c00;"></p>
 </div>
 
@@ -2008,6 +2016,54 @@ await render();
   }catch(error){
     console.error("Login error:", error);
     message.textContent = "ログインできませんでした。パスワードを確認してください。";
+  }
+}
+
+// パスワード再設定メールをリクエスト
+async function requestPasswordReset(){
+
+  const message =
+    document.getElementById("loginMessage");
+
+  const confirmed = confirm(
+    "パスワード再設定メールを送信しますか？"
+  );
+
+  if(!confirmed){
+    return;
+  }
+
+  message.textContent = "メールを送信しています...";
+
+  try{
+
+    const response = await fetch(
+      "https://cultflowers.net/discogs-api/vinyl-password-reset-request.php",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({})
+      }
+    );
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error("送信に失敗しました。");
+    }
+
+    message.textContent =
+      "再設定メールを送信しました。メールをご確認ください。";
+
+  }catch(error){
+
+    console.error("Password reset error:", error);
+
+    message.textContent =
+      "メールを送信できませんでした。時間をおいて再度お試しください。";
+
   }
 }
 

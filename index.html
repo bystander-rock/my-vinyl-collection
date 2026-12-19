@@ -80,23 +80,6 @@ small{color:#666}
     display:block;
   }
 
-  /* 全画面メニュー */
-  .mobile-dropdown{
-    display:none;
-    position:fixed;
-    inset:0;
-    z-index:9999;
-
-    flex-direction:column;
-    align-items:flex-start;
-
-    padding:70px 24px 30px;
-    background:white;
-    border:none;
-    border-radius:0;
-    box-shadow:none;
-  }
-
   .mobile-dropdown.open{
     display:flex;
   }
@@ -172,27 +155,9 @@ small{color:#666}
   font-size:24px;
 }
 
-.mobile-dropdown{
-  display:none;
-  position:absolute;
-  top:45px;
-  right:0;
-  z-index:1000;
-  min-width:180px;
-  padding:10px;
-  background:white;
-  border:1px solid #ddd;
-  border-radius:8px;
-  box-shadow:0 4px 12px rgba(0,0,0,0.15);
-}
-
-.mobile-dropdown button{
-  width:100%;
-  margin:4px 0;
-}
-
 /* スマホ表示 */
 @media(max-width:600px){
+
   .app-header{
     align-items:flex-start;
   }
@@ -208,6 +173,57 @@ small{color:#666}
   .mobile-menu{
     display:block;
   }
+
+  /* 全画面メニュー */
+  .mobile-dropdown{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100vw;
+    height:100vh;
+    height:100dvh;
+    box-sizing:border-box;
+    z-index:9999;
+
+    flex-direction:column;
+    align-items:flex-start;
+
+    padding:70px 24px 30px;
+
+    background-color:#fff;
+    border:none;
+    border-radius:0;
+    box-shadow:none;
+  }
+
+  .mobile-dropdown.open{
+    display:flex;
+  }
+
+  /* メニュー項目 */
+  .mobile-dropdown button:not(.menu-close){
+    width:100%;
+    text-align:left;
+  }
+
+  /* 閉じるボタン */
+  .mobile-dropdown .menu-close{
+    position:absolute;
+    top:16px;
+    right:20px;
+
+    width:auto;
+    padding:4px 8px;
+
+    font-size:28px;
+    line-height:1;
+
+    background:none;
+    border:none;
+    color:#333;
+  }
+
 }
 
 /* メニューをテキストリンク風にする */
@@ -641,11 +657,7 @@ function toggleMenu(){
 
   const menu = document.getElementById("appMenu");
 
-  if(menu.style.display === "block"){
-    menu.style.display = "none";
-  }else{
-    menu.style.display = "block";
-  }
+  menu.classList.toggle("open");
 
 }
 

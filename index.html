@@ -648,8 +648,9 @@ function showSection(section, addHistory=true){
   }
 
   // スマホ用メニューを閉じる
-  document.getElementById("appMenu").style.display = "none";
-
+const menu = document.getElementById("appMenu");
+menu.classList.remove("open");
+menu.style.display = "none";
   window.scrollTo({top:0, behavior:"smooth"});
 }
 

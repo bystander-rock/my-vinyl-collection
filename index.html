@@ -329,6 +329,7 @@ body.app-ready{
     <button type="button" onclick="showSection('collection')">コレクション</button>
     <button type="button" onclick="showSection('form')">レコード登録</button>
     <button type="button" onclick="showSection('backup')">バックアップ</button>
+    <button type="button" onclick="logout()">ログアウト</button>
   </nav>
 
   <!-- スマホ用メニュー -->
@@ -344,6 +345,7 @@ body.app-ready{
       <button type="button" onclick="showSection('collection')">コレクション</button>
       <button type="button" onclick="showSection('form')">レコード登録</button>
       <button type="button" onclick="showSection('backup')">バックアップ</button>
+      <button type="button" onclick="logout()">ログアウト</button>
     </nav>
 
   </div>
@@ -608,6 +610,13 @@ function initializeAppHistory(){
 
 // ブラウザの戻る・進むに対応
 window.addEventListener("popstate", async function(event){
+
+  // ログアウト中はアプリの画面に戻さない
+  if(!authToken){
+    document.getElementById("appScreen").style.display = "none";
+    document.getElementById("loginScreen").style.display = "block";
+    return;
+  }
 
   if(!event.state || !event.state.vinylApp){
     return;
@@ -1908,6 +1917,46 @@ async function testDiscogsConnection(){
 
 
 let authToken = null;
+
+// ログアウト処理
+function logout(){
+
+  const confirmed = confirm(
+    "ログアウトしますか？"
+  );
+
+  if(!confirmed){
+    return;
+  }
+
+  // ログイントークンを削除
+  authToken = null;
+  sessionStorage.removeItem("vinylAuthToken");
+
+  history.replaceState({vinylApp:false}, "");
+
+  // 検索キーワードも削除
+  sessionStorage.removeItem("vinylSearchQuery");
+
+  // ログイン画面を表示
+  document.getElementById("appScreen").style.display = "none";
+  document.getElementById("loginScreen").style.display = "block";
+
+  // パスワード入力欄を空にする
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("loginMessage").textContent = "";
+
+  // アプリの画面状態を初期化
+  document.body.classList.remove("editing-modal");
+
+  document.getElementById("recordFormSection").classList.remove("edit-modal");
+
+  editingIndex = null;
+  discogsCoverBlob = null;
+  discogsTracklistData = [];
+
+  clearForm();
+}
 
 async function login(){
   const password = document.getElementById("loginPassword").value;

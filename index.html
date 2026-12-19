@@ -67,6 +67,7 @@ small{color:#666}
 }
 
 @media (max-width:600px){
+
   .app-header{
     align-items:flex-start;
   }
@@ -79,29 +80,47 @@ small{color:#666}
     display:block;
   }
 
-  .app-menu{
+  /* 全画面メニュー */
+  .mobile-dropdown{
     display:none;
-    position:absolute;
-    top:48px;
-    right:0;
-    z-index:1000;
+    position:fixed;
+    inset:0;
+    z-index:9999;
+
     flex-direction:column;
-    align-items:stretch;
-    min-width:160px;
-    padding:10px;
+    align-items:flex-start;
+
+    padding:70px 24px 30px;
     background:white;
-    border:1px solid #ddd;
-    border-radius:8px;
-    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+    border:none;
+    border-radius:0;
+    box-shadow:none;
   }
 
-  .app-menu.open{
+  .mobile-dropdown.open{
     display:flex;
   }
 
-  .app-menu button{
+  /* メニュー項目 */
+  .mobile-dropdown button:not(.menu-close){
     width:100%;
     text-align:left;
+  }
+
+  /* 閉じるボタン */
+  .mobile-dropdown .menu-close{
+    position:absolute;
+    top:16px;
+    right:20px;
+
+    width:auto;
+    padding:4px 8px;
+
+    font-size:28px;
+    line-height:1;
+    background:none;
+    border:none;
+    color:#333;
   }
 }
 
@@ -390,11 +409,20 @@ body.app-ready{
     >☰</button>
 
     <nav id="appMenu" class="mobile-dropdown">
-      <button type="button" onclick="showSection('collection')">コレクション</button>
-      <button type="button" onclick="showSection('form')">レコード登録</button>
-      <button type="button" onclick="showSection('backup')">バックアップ</button>
-      <button type="button" onclick="logout()">ログアウト</button>
-    </nav>
+
+  <button
+    type="button"
+    class="menu-close"
+    onclick="toggleMenu()"
+    aria-label="メニューを閉じる"
+  >×</button>
+
+  <button type="button" onclick="showSection('collection')">コレクション</button>
+  <button type="button" onclick="showSection('form')">レコード登録</button>
+  <button type="button" onclick="showSection('backup')">バックアップ</button>
+  <button type="button" onclick="logout()">ログアウト</button>
+
+</nav>
 
   </div>
 

@@ -312,13 +312,23 @@ body.app-ready{
 
   <button type="button" onclick="login()">ログイン</button>
 
-  <button
-    type="button"
-    onclick="requestPasswordReset()"
-    style="margin-top:10px;"
+  <p style="margin-top:14px; text-align:center;">
+  <a
+    href="#"
+    onclick="event.preventDefault(); requestPasswordReset();"
+    style="
+      font-size:13px;
+      color:#888;
+      text-decoration:underline;
+      background:none;
+      border:none;
+      padding:0;
+      cursor:pointer;
+    "
   >
     パスワードを忘れた場合
-  </button>
+  </a>
+</p>
 
   <p id="loginMessage" style="color:#c00;"></p>
 </div>

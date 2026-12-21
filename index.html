@@ -432,7 +432,7 @@ body.app-ready{
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
   margin: 0;
 }
@@ -877,7 +877,9 @@ function showSection(section, addHistory=true){
 const menu = document.getElementById("appMenu");
 menu.classList.remove("open");
 menu.style.display = "none";
+  if(addHistory){
   window.scrollTo({top:0, behavior:"smooth"});
+}
 }
 
 function toggleMenu(){

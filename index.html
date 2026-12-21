@@ -398,6 +398,28 @@ body.app-ready{
 
 }
 
+
+/* フォーマット・ジャンル絞り込み */
+.filter-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.filter-area select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* スマホ版 */
+@media (max-width: 600px) {
+  .filter-area {
+    grid-template-columns: 1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -538,6 +560,43 @@ body.app-ready{
 <option>Video</option>
 <option>others</option>
 </select>
+
+
+<label>ジャンル（複数選択可）</label>
+<div id="genreOptions" class="genre-options">
+
+  <label><input type="checkbox" name="genre" value="2020's ROCK"> 2020's ROCK</label>
+  <label><input type="checkbox" name="genre" value="2010's ROCK"> 2010's ROCK</label>
+  <label><input type="checkbox" name="genre" value="00's Indie/Alternative"> 00's Indie/Alternative</label>
+  <label><input type="checkbox" name="genre" value="90's Indie/Alternative"> 90's Indie/Alternative</label>
+  <label><input type="checkbox" name="genre" value="NEO ACOUSTIC"> NEO ACOUSTIC</label>
+  <label><input type="checkbox" name="genre" value="80's ROCK/POPS"> 80's ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="NEO MODS/POWER POP"> NEO MODS/POWER POP</label>
+  <label><input type="checkbox" name="genre" value="PUNK/NEW WAVE"> PUNK/NEW WAVE</label>
+  <label><input type="checkbox" name="genre" value="70's ROCK/POPS"> 70's ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="SOFT ROCK"> SOFT ROCK</label>
+  <label><input type="checkbox" name="genre" value="US GARAGE/PSYCH"> US GARAGE/PSYCH</label>
+  <label><input type="checkbox" name="genre" value="BRITISH BEAT/MODS"> BRITISH BEAT/MODS</label>
+  <label><input type="checkbox" name="genre" value="60's ROCK/POPS"> 60's ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="50's ROCK/POPS"> 50's ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="SKA/REGGAE"> SKA/REGGAE</label>
+  <label><input type="checkbox" name="genre" value="SOUL"> SOUL</label>
+  <label><input type="checkbox" name="genre" value="JAZZ"> JAZZ</label>
+  <label><input type="checkbox" name="genre" value="COUNTRY"> COUNTRY</label>
+  <label><input type="checkbox" name="genre" value="BLUES"> BLUES</label>
+  <label><input type="checkbox" name="genre" value="CLASSIC"> CLASSIC</label>
+  <label><input type="checkbox" name="genre" value="CLUB MUSIC"> CLUB MUSIC</label>
+  <label><input type="checkbox" name="genre" value="SOUND TRACK"> SOUND TRACK</label>
+  <label><input type="checkbox" name="genre" value="2020's J-ROCK/POPS"> 2020's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="2010's J-ROCK/POPS"> 2010's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="2000's J-ROCK/POPS"> 2000's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="90's J-ROCK/POPS"> 90's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="80's J-ROCK/POPS"> 80's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="70's J-ROCK/POPS"> 70's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="60's J-ROCK/POPS"> 60's J-ROCK/POPS</label>
+  <label><input type="checkbox" name="genre" value="50's J-ROCK/POPS"> 50's J-ROCK/POPS</label>
+
+</div>
 
 <input id="country" placeholder="国・地域（例：UK、US、日本）※任意">
 <input id="year" type="number" placeholder="プレス年 ※任意">
@@ -686,6 +745,65 @@ onchange="replaceImageOnly()"
   >検索</button>
 
 </div>
+
+
+<div class="filter-area">
+
+  <select id="formatFilter" onchange="render()">
+    <option value="">すべてのフォーマット</option>
+    <option>LP</option>
+    <option>12inch</option>
+    <option>10inch</option>
+    <option>7inch</option>
+    <option>flexi</option>
+    <option>Box set</option>
+    <option>CD</option>
+    <option>CD single</option>
+    <option>CD-R</option>
+    <option>Cassette</option>
+    <option>Blu-ray</option>
+    <option>DVD</option>
+    <option>LD</option>
+    <option>Video</option>
+    <option>others</option>
+  </select>
+
+  <select id="genreFilter" onchange="render()">
+    <option value="">すべてのジャンル</option>
+    <option>2020's ROCK</option>
+    <option>2010's ROCK</option>
+    <option>00's Indie/Alternative</option>
+    <option>90's Indie/Alternative</option>
+    <option>NEO ACOUSTIC</option>
+    <option>80's ROCK/POPS</option>
+    <option>NEO MODS/POWER POP</option>
+    <option>PUNK/NEW WAVE</option>
+    <option>70's ROCK/POPS</option>
+    <option>SOFT ROCK</option>
+    <option>US GARAGE/PSYCH</option>
+    <option>BRITISH BEAT/MODS</option>
+    <option>60's ROCK/POPS</option>
+    <option>50's ROCK/POPS</option>
+    <option>SKA/REGGAE</option>
+    <option>SOUL</option>
+    <option>JAZZ</option>
+    <option>COUNTRY</option>
+    <option>BLUES</option>
+    <option>CLASSIC</option>
+    <option>CLUB MUSIC</option>
+    <option>SOUND TRACK</option>
+    <option>2020's J-ROCK/POPS</option>
+    <option>2010's J-ROCK/POPS</option>
+    <option>2000's J-ROCK/POPS</option>
+    <option>90's J-ROCK/POPS</option>
+    <option>80's J-ROCK/POPS</option>
+    <option>70's J-ROCK/POPS</option>
+    <option>60's J-ROCK/POPS</option>
+    <option>50's J-ROCK/POPS</option>
+  </select>
+
+</div>
+
 <div id="records"></div>
 </section>
 </main>
@@ -1035,10 +1153,15 @@ async function render(){
  document.getElementById("total").textContent=
  "登録枚数："+records.length+"枚 / 評価額合計："+total.toLocaleString()+"円";
 
- const query=document.getElementById("searchInput").value.trim().toLowerCase();
+ 
+const query=document.getElementById("searchInput").value.trim().toLowerCase();
 const searchType=document.getElementById("searchType").value;
 
- const filteredRecords=records
+// 絞り込み条件を取得
+const formatFilter=document.getElementById("formatFilter").value;
+const genreFilter=document.getElementById("genreFilter").value;
+
+const filteredRecords=records
   .map((r,i)=>({r,i}))
   .filter(({r})=>{
 
@@ -1062,7 +1185,18 @@ const searchType=document.getElementById("searchType").value;
      )
     );
 
-   return basicMatch||trackArtistMatch;
+   // フォーマットの一致
+   const formatMatch=!formatFilter ||
+    r.format===formatFilter;
+
+   // ジャンルの一致（複数ジャンルに対応）
+   const genreMatch=!genreFilter ||
+    (Array.isArray(r.genres) &&
+     r.genres.includes(genreFilter));
+
+   return (basicMatch||trackArtistMatch) &&
+     formatMatch &&
+     genreMatch;
   });
 
  if(filteredRecords.length===0){
@@ -1246,6 +1380,11 @@ function getFormData(){
   number:document.getElementById("number").value.trim(),
   barcode:document.getElementById("barcode").value.trim(),
   format:document.getElementById("format").value,
+
+genres:Array.from(
+  document.querySelectorAll('input[name="genre"]:checked')
+).map(input=>input.value),
+  
   country:document.getElementById("country").value.trim(),
   year:document.getElementById("year").value,
   condition:document.getElementById("condition").value,
@@ -1266,6 +1405,13 @@ function fillForm(r){
  document.getElementById("number").value=r.number||"";
  document.getElementById("barcode").value=r.barcode||"";
  document.getElementById("format").value=r.format||"LP";
+
+// 登録済みジャンルを復元
+document.querySelectorAll('input[name="genre"]').forEach(input=>{
+  input.checked = Array.isArray(r.genres) &&
+    r.genres.includes(input.value);
+});
+  
  document.getElementById("country").value=r.country||"";
  document.getElementById("year").value=r.year||"";
  document.getElementById("condition").value=r.condition||"";
@@ -1286,6 +1432,12 @@ function clearForm(){
  document.getElementById("number").value="";
  document.getElementById("barcode").value="";
  document.getElementById("format").value="LP";
+
+// ジャンルのチェックをすべて解除
+document.querySelectorAll('input[name="genre"]').forEach(input=>{
+  input.checked = false;
+});
+
  document.getElementById("country").value="";
  document.getElementById("year").value="";
  document.getElementById("condition").value="";

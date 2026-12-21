@@ -595,18 +595,32 @@ onchange="replaceImageOnly()"
 <h2>コレクション</h2>
 <p id="total">登録枚数：0枚 / 評価額合計：0円</p>
 <div style="display:flex; gap:8px; margin:12px 0;">
+
+  <select
+    id="searchType"
+    style="flex:0 0 125px; width:125px; min-width:0; box-sizing:border-box;"
+  >
+    <option value="artist" selected>アーティスト名</option>
+    <option value="album">タイトル</option>
+    <option value="label">レーベル名</option>
+    <option value="number">品番</option>
+    <option value="barcode">バーコード</option>
+  </select>
+
   <input
     id="searchInput"
     type="search"
     onkeydown="if(event.key==='Enter'){performSearch()}"
-    placeholder="アーティスト名・タイトル・品番で検索"
+    placeholder="検索キーワード"
     style="flex:1 1 0; width:0; min-width:0; box-sizing:border-box;"
   >
+
   <button
     type="button"
     onclick="performSearch()"
-    style="flex:0 0 90px; width:90px; box-sizing:border-box;"
+    style="flex:0 0 70px; width:70px; box-sizing:border-box;"
   >検索</button>
+
 </div>
 <div id="records"></div>
 </section>
@@ -673,14 +687,17 @@ let currentSection = "collection";
 // 現在の画面状態を履歴に保存
 function saveAppHistory(){
   const query = document.getElementById("searchInput").value;
+  const searchType = document.getElementById("searchType").value;
 
-  // 検索キーワードを保存
+  // 検索キーワードと検索対象を保存
   sessionStorage.setItem("vinylSearchQuery", query);
+  sessionStorage.setItem("vinylSearchType", searchType);
 
   history.pushState({
     vinylApp: true,
     section: currentSection,
-    query: query
+    query: query,
+    searchType: searchType
   }, "");
 }
 
@@ -695,10 +712,18 @@ function initializeAppHistory(){
   document.getElementById("searchInput").value =
     savedQuery;
 
+  // 前回の検索対象を復元（初期設定はアーティスト名）
+  const savedSearchType =
+    sessionStorage.getItem("vinylSearchType") || "artist";
+
+  document.getElementById("searchType").value =
+    savedSearchType;
+
   history.replaceState({
     vinylApp: true,
     section: "collection",
-    query: savedQuery
+    query: savedQuery,
+    searchType: savedSearchType
   }, "");
 }
 
@@ -720,6 +745,10 @@ window.addEventListener("popstate", async function(event){
 
   document.getElementById("searchInput").value =
     event.state.query || "";
+
+  // 検索対象を復元
+document.getElementById("searchType").value =
+  event.state.searchType || "artist";
 
   // 編集モーダルを開く履歴の場合
   if(event.state.modal){
@@ -936,24 +965,31 @@ async function render(){
  "登録枚数："+records.length+"枚 / 評価額合計："+total.toLocaleString()+"円";
 
  const query=document.getElementById("searchInput").value.trim().toLowerCase();
+const searchType=document.getElementById("searchType").value;
 
  const filteredRecords=records
   .map((r,i)=>({r,i}))
-    .filter(({r})=>{
-   const basicMatch=[
-  r.artist,
-  r.album,
-  r.number,
-  r.label,
-  r.barcode
-].some(value=>
-  String(value||"").toLowerCase().includes(query)
-);
-   const trackArtistMatch=(r.tracklistData||[]).some(track=>
-    (track.artists||[]).some(artist=>
-     String(artist.name||"").toLowerCase().includes(query)
-    )
-   );
+  .filter(({r})=>{
+
+   const searchValue = {
+    artist: r.artist,
+    album: r.album,
+    label: r.label,
+    number: r.number,
+    barcode: r.barcode
+   }[searchType];
+
+   const basicMatch=String(searchValue||"")
+    .toLowerCase()
+    .includes(query);
+
+   // アーティスト名検索の場合のみトラックリストも検索
+   const trackArtistMatch=searchType==="artist" &&
+    (r.tracklistData||[]).some(track=>
+     (track.artists||[]).some(artist=>
+      String(artist.name||"").toLowerCase().includes(query)
+     )
+    );
 
    return basicMatch||trackArtistMatch;
   });

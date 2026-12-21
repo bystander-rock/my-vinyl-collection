@@ -940,10 +940,15 @@ async function render(){
  const filteredRecords=records
   .map((r,i)=>({r,i}))
     .filter(({r})=>{
-   const basicMatch=[r.artist,r.album,r.number].some(value=>
-    String(value||"").toLowerCase().includes(query)
-   );
-
+   const basicMatch=[
+  r.artist,
+  r.album,
+  r.number,
+  r.label,
+  r.barcode
+].some(value=>
+  String(value||"").toLowerCase().includes(query)
+);
    const trackArtistMatch=(r.tracklistData||[]).some(track=>
     (track.artists||[]).some(artist=>
      String(artist.name||"").toLowerCase().includes(query)

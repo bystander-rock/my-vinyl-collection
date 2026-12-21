@@ -330,6 +330,72 @@ body.app-ready{
   visibility:visible;
 }
 
+
+/* 検索欄 */
+.search-area {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+  align-items: stretch;
+}
+
+/* 検索対象のプルダウン */
+.search-area select {
+  flex: 0 0 170px;
+  width: 170px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* 検索キーワード入力欄 */
+.search-area input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* 検索ボタン */
+.search-area button {
+  flex: 0 0 70px;
+  width: 70px;
+  box-sizing: border-box;
+}
+
+/* スマホ版 */
+@media (max-width: 600px) {
+
+  .search-area {
+    flex-direction: column;
+  }
+
+  .search-area select {
+    flex: none;
+    width: 100%;
+  }
+
+  .search-area input {
+    flex: 1 1 0;
+    width: 0;
+  }
+
+  .search-area button {
+    flex: none;
+    width: 70px;
+  }
+
+  /* 入力欄と検索ボタンを横並びにする */
+  .search-area {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 70px;
+  }
+
+  .search-area select {
+    grid-column: 1 / -1;
+  }
+
+}
+
 </style>
 </head>
 <body>
@@ -594,12 +660,10 @@ onchange="replaceImageOnly()"
 <section id="collectionSection" class="card">
 <h2>コレクション</h2>
 <p id="total">登録枚数：0枚 / 評価額合計：0円</p>
-<div style="display:flex; gap:8px; margin:12px 0;">
 
-  <select
-    id="searchType"
-    style="flex:0 0 125px; width:125px; min-width:0; box-sizing:border-box;"
-  >
+<div class="search-area">
+
+  <select id="searchType">
     <option value="artist" selected>アーティスト名</option>
     <option value="album">タイトル</option>
     <option value="label">レーベル名</option>
@@ -612,13 +676,11 @@ onchange="replaceImageOnly()"
     type="search"
     onkeydown="if(event.key==='Enter'){performSearch()}"
     placeholder="検索キーワード"
-    style="flex:1 1 0; width:0; min-width:0; box-sizing:border-box;"
   >
 
   <button
     type="button"
     onclick="performSearch()"
-    style="flex:0 0 70px; width:70px; box-sizing:border-box;"
   >検索</button>
 
 </div>

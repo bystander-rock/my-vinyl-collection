@@ -636,8 +636,15 @@ function showSection(section, addHistory=true){
   // コレクションに戻ったときは検索を解除
   // ただしブラウザの戻る・進む操作では解除しない
   if(section === "collection" && addHistory){
+
+  // 検索キーワードを解除
   document.getElementById("searchInput").value = "";
   sessionStorage.removeItem("vinylSearchQuery");
+
+  // 検索対象を初期設定に戻す
+  document.getElementById("searchType").value = "artist";
+  sessionStorage.setItem("vinylSearchType", "artist");
+
 }
 
   currentSection = section;

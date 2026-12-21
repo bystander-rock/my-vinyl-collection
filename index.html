@@ -375,9 +375,11 @@ body.app-ready{
   }
 
   .search-area input {
-    flex: 1 1 0;
-    width: 0;
-  }
+  flex: none;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
 
   .search-area button {
     flex: none;

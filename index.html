@@ -432,7 +432,7 @@ body.app-ready{
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12px;
+  font-size: 12.7px;
   white-space: nowrap;
   margin: 0;
 }
@@ -852,6 +852,8 @@ function showSection(section, addHistory=true){
 
   currentSection = section;
 
+  sessionStorage.setItem("vinylCurrentSection", section);
+
   // 画面状態を履歴に保存
   if(addHistory){
     saveAppHistory();
@@ -913,7 +915,8 @@ function saveAppHistory(){
 
 // アプリ起動時の履歴を初期設定
 function initializeAppHistory(){
-  currentSection = "collection";
+  currentSection =
+  sessionStorage.getItem("vinylCurrentSection") || "collection";
 
   // 前回の検索キーワードを復元
   const savedQuery =
@@ -1080,12 +1083,22 @@ async function restoreLogin(){
 
     initializeAppHistory();
 
-    document.getElementById("loginScreen").style.display = "none";
-    document.getElementById("appScreen").style.display = "block";
+document.getElementById("loginScreen").style.display = "none";
+document.getElementById("appScreen").style.display = "block";
 
-    showSection("collection", false);
+// 前回開いていた画面を復元
+const savedSection =
+  sessionStorage.getItem("vinylCurrentSection") || "collection";
 
-    await render();
+const validSections = ["collection", "form", "backup"];
+
+const targetSection = validSections.includes(savedSection)
+  ? savedSection
+  : "collection";
+
+showSection(targetSection, false);
+
+await render();
 
   }catch(error){
     console.error("自動ログインに失敗しました:", error);

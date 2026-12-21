@@ -834,6 +834,8 @@ onchange="replaceImageOnly()"
 <script>
 let records=[];
 
+const coverImageCache = new Map();
+
 function showSection(section, addHistory=true){
 
   // コレクションに戻ったときは検索を解除
@@ -1243,25 +1245,30 @@ const filteredRecords=records
 
   if(r.coverId && authToken){
   try{
-    const imageUrl =
-      "https://cultflowers.net/discogs-api/vinyl-image.php?id=" +
-      encodeURIComponent(r.coverId);
+    let imageObjectUrl = coverImageCache.get(r.coverId);
 
-    const response = await fetch(imageUrl,{
-      headers:{
-        "Authorization":"Bearer "+authToken
-      },
-      cache:"no-store"
-    });
+    if(!imageObjectUrl){
+      const imageUrl =
+        "https://cultflowers.net/discogs-api/vinyl-image.php?id=" +
+        encodeURIComponent(r.coverId);
 
-    if(!response.ok){
-      throw new Error("HTTP "+response.status);
+      const response = await fetch(imageUrl,{
+        headers:{
+          "Authorization":"Bearer "+authToken
+        },
+        cache:"no-store"
+      });
+
+      if(!response.ok){
+        throw new Error("HTTP "+response.status);
+      }
+
+      const imageBlob = await response.blob();
+
+      imageObjectUrl = URL.createObjectURL(imageBlob);
+
+      coverImageCache.set(r.coverId, imageObjectUrl);
     }
-
-    const imageBlob = await response.blob();
-console.log("画像データ確認:", imageBlob.type, imageBlob.size);
-const imageObjectUrl = URL.createObjectURL(imageBlob);
-console.log("画像URL:", imageObjectUrl);
 
     imageHtml = `
       <img
@@ -1270,6 +1277,7 @@ console.log("画像URL:", imageObjectUrl);
         style="display:block; width:140px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;"
       >
     `;
+
   }catch(e){
     console.error("画像を読み込めませんでした",e);
   }

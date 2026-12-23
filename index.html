@@ -441,6 +441,35 @@ body.app-ready{
   margin: 0;
 }
 
+/* ページ送り */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin: 24px 0;
+  font-size: 14px;
+}
+
+.pagination button {
+  padding: 8px 18px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  color: #333;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.pagination button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.pagination span {
+  white-space: nowrap;
+}
+
 </style>
 </head>
 <body>

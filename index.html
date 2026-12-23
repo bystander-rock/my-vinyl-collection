@@ -953,18 +953,22 @@ function saveAppHistory(){
   sessionStorage.setItem("vinylSearchQuery", query);
   sessionStorage.setItem("vinylSearchType", searchType);
 
+  // 現在のページ番号も保存
+  sessionStorage.setItem("vinylCurrentPage", currentPage);
+
   history.pushState({
     vinylApp: true,
     section: currentSection,
     query: query,
-    searchType: searchType
+    searchType: searchType,
+    page: currentPage
   }, "");
 }
 
 // アプリ起動時の履歴を初期設定
 function initializeAppHistory(){
   currentSection =
-  sessionStorage.getItem("vinylCurrentSection") || "collection";
+    sessionStorage.getItem("vinylCurrentSection") || "collection";
 
   // 前回の検索キーワードを復元
   const savedQuery =
@@ -973,18 +977,24 @@ function initializeAppHistory(){
   document.getElementById("searchInput").value =
     savedQuery;
 
-  // 前回の検索対象を復元（初期設定はアーティスト名）
+  // 前回の検索対象を復元
   const savedSearchType =
     sessionStorage.getItem("vinylSearchType") || "artist";
 
   document.getElementById("searchType").value =
     savedSearchType;
 
+  // 前回のページ番号を復元
+  currentPage = Number(
+    sessionStorage.getItem("vinylCurrentPage")
+  ) || 1;
+
   history.replaceState({
     vinylApp: true,
     section: "collection",
     query: savedQuery,
-    searchType: savedSearchType
+    searchType: savedSearchType,
+    page: currentPage
   }, "");
 }
 
@@ -1008,8 +1018,11 @@ window.addEventListener("popstate", async function(event){
     event.state.query || "";
 
   // 検索対象を復元
-document.getElementById("searchType").value =
-  event.state.searchType || "artist";
+  document.getElementById("searchType").value =
+    event.state.searchType || "artist";
+
+  // ページ番号を復元
+  currentPage = Number(event.state.page) || 1;
 
   // 編集モーダルを開く履歴の場合
   if(event.state.modal){

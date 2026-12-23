@@ -1036,9 +1036,12 @@ async function loadRecordsFromServer(){
     const detail = item.record_data || {};
 
     return {
-      ...detail,
-      record_id: item.record_id,
-      artist: item.artist || detail.artist || "",
+      return {
+  ...detail,
+  record_id: item.record_id,
+  created_at: item.created_at || detail.created_at || "",
+  updated_at: item.updated_at || detail.updated_at || "",
+  artist: item.artist || detail.artist || "",
       album: item.album || detail.album || "",
       number: item.catalog_number || detail.number || "",
       barcode: item.barcode || detail.barcode || "",

@@ -771,7 +771,7 @@ onchange="replaceImageOnly()"
 
 <div class="filter-area">
 
-  <select id="formatFilter" onchange="render()">
+  <select id="formatFilter" onchange="currentPage=1; render()">
     <option value="">すべてのフォーマット</option>
     <option>LP</option>
     <option>12inch</option>
@@ -790,7 +790,7 @@ onchange="replaceImageOnly()"
     <option>others</option>
   </select>
 
-  <select id="genreFilter" onchange="render()">
+  <select id="genreFilter" onchange="currentPage=1; render()">
     <option value="">すべてのジャンル</option>
     <option>2020's ROCK</option>
     <option>2010's ROCK</option>
@@ -824,7 +824,7 @@ onchange="replaceImageOnly()"
     <option>50's J-ROCK/POPS</option>
   </select>
 
-  <select id="sortOrder" onchange="render()">
+  <select id="sortOrder" onchange="currentPage=1; render()">
     <option value="newest">新しい順</option>
     <option value="oldest">古い順</option>
     <option value="priceHigh">評価額が高い順</option>
@@ -1198,6 +1198,7 @@ function saveRecords(){
 
 // 検索を実行して履歴に保存
 function performSearch(){
+  currentPage = 1;
   saveAppHistory();
   render();
 }
@@ -1300,7 +1301,7 @@ const pageRecords = filteredRecords.slice(
   return;
  }
 
- const html=await Promise.all(filteredRecords.map(async ({r,i})=>{
+ const html=await Promise.all(pageRecords.map(async ({r,i})=>{
   let imageHtml="";
 
   if(r.coverId && authToken){
@@ -1403,6 +1404,34 @@ ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((na
  }));
 
  document.getElementById("records").innerHTML=html.join("");
+
+// ページ送りを表示
+const pagination = document.getElementById("pagination");
+
+let paginationHtml = "";
+
+if(totalPages > 1){
+
+  paginationHtml += `
+    <button
+      onclick="changePage(${currentPage - 1})"
+      ${currentPage === 1 ? "disabled" : ""}
+    >前へ</button>
+  `;
+
+  paginationHtml += `
+    <span>${currentPage} / ${totalPages} ページ</span>
+  `;
+
+  paginationHtml += `
+    <button
+      onclick="changePage(${currentPage + 1})"
+      ${currentPage === totalPages ? "disabled" : ""}
+    >次へ</button>
+  `;
+}
+
+pagination.innerHTML = paginationHtml;
 }
 
 function searchArtist(index){
@@ -1447,6 +1476,19 @@ function searchTrackArtist(recordIndex,trackIndex,artistIndex){
  currentSection = "collection";
  saveAppHistory();
  render();
+}
+
+// ページ移動
+function changePage(page){
+
+  currentPage = page;
+
+  render();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 function parseManualTracklist(text){

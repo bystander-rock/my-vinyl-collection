@@ -1280,6 +1280,21 @@ filteredRecords.sort((a,b)=>{
   return 0;
 });
 
+// ページ数を計算
+const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);
+
+// 現在のページが範囲外になった場合は調整
+if(currentPage > totalPages){
+  currentPage = Math.max(1, totalPages);
+}
+
+// 表示するレコードの範囲を決定
+const startIndex = (currentPage - 1) * recordsPerPage;
+const pageRecords = filteredRecords.slice(
+  startIndex,
+  startIndex + recordsPerPage
+);
+
  if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
   return;

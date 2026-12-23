@@ -848,6 +848,9 @@ let records=[];
 
 const coverImageCache = new Map();
 
+const recordsPerPage = 20;
+let currentPage = 1;
+
 function showSection(section, addHistory=true){
 
   // コレクションに戻ったときは検索を解除

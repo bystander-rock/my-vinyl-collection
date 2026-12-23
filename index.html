@@ -1080,19 +1080,18 @@ async function loadRecordsFromServer(){
     const detail = item.record_data || {};
 
     return {
-      return {
   ...detail,
   record_id: item.record_id,
   created_at: item.created_at || detail.created_at || "",
   updated_at: item.updated_at || detail.updated_at || "",
   artist: item.artist || detail.artist || "",
-      album: item.album || detail.album || "",
-      number: item.catalog_number || detail.number || "",
-      barcode: item.barcode || detail.barcode || "",
-      format: item.format || detail.format || "LP",
-      price: Number(item.price ?? detail.price) || 0,
-      coverId: item.cover?.cover_id || null
-    };
+  album: item.album || detail.album || "",
+  number: item.catalog_number || detail.number || "",
+  barcode: item.barcode || detail.barcode || "",
+  format: item.format || detail.format || "LP",
+  price: Number(item.price ?? detail.price) || 0,
+  coverId: item.cover?.cover_id || null
+};
   });
 
     recordsLoadedFromServer = true;

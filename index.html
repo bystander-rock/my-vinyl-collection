@@ -1067,11 +1067,23 @@ window.addEventListener("popstate", async function(event){
     event.state.query || "";
 
   // 検索対象を復元
-  document.getElementById("searchType").value =
-    event.state.searchType || "artist";
+document.getElementById("searchType").value =
+  event.state.searchType || "artist";
 
-  // ページ番号を復元
-  currentPage = Number(event.state.page) || 1;
+// フォーマットを復元
+document.getElementById("formatFilter").value =
+  event.state.format || "";
+
+// ジャンルを復元
+document.getElementById("genreFilter").value =
+  event.state.genre || "";
+
+// 並び順を復元
+document.getElementById("sortOrder").value =
+  event.state.sort || "newest";
+
+// ページ番号を復元
+currentPage = Number(event.state.page) || 1;
 
   // 編集モーダルを開く履歴の場合
   if(event.state.modal){

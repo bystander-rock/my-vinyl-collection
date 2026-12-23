@@ -886,6 +886,9 @@ function showSection(section, addHistory=true){
   // ただしブラウザの戻る・進む操作では解除しない
   if(section === "collection" && addHistory){
 
+  // ページ番号を1ページ目に戻す
+  currentPage = 1;
+
   // 検索キーワードを解除
   document.getElementById("searchInput").value = "";
   sessionStorage.removeItem("vinylSearchQuery");
@@ -1520,18 +1523,20 @@ function searchTrackArtist(recordIndex,trackIndex,artistIndex){
 }
 
 // ページ移動
-function changePage(page){
+async function changePage(page){
 
   currentPage = page;
 
   // ブラウザの履歴に現在のページを保存
   saveAppHistory();
 
-  render();
+  // レコード一覧の描画完了を待つ
+  await render();
 
+  // 描画完了後に画面上部へ移動
   window.scrollTo({
     top: 0,
-    behavior: "smooth"
+    behavior: "instant"
   });
 }
 

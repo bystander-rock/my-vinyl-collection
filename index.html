@@ -834,6 +834,10 @@ onchange="replaceImageOnly()"
 </div>
 
 <div id="records"></div>
+
+<!-- ページ送り -->
+<div id="pagination" class="pagination"></div>
+
 </section>
 </main>
 
@@ -1207,6 +1211,7 @@ const searchType=document.getElementById("searchType").value;
 // 絞り込み条件を取得
 const formatFilter=document.getElementById("formatFilter").value;
 const genreFilter=document.getElementById("genreFilter").value;
+const sortOrder=document.getElementById("sortOrder").value;
 
 const filteredRecords=records
   .map((r,i)=>({r,i}))
@@ -1236,7 +1241,7 @@ const filteredRecords=records
    const formatMatch=!formatFilter ||
     r.format===formatFilter;
 
-   // ジャンルの一致（複数ジャンルに対応）
+   // ジャンルの一致
    const genreMatch=!genreFilter ||
     (Array.isArray(r.genres) &&
      r.genres.includes(genreFilter));
@@ -1245,6 +1250,32 @@ const filteredRecords=records
      formatMatch &&
      genreMatch;
   });
+
+// 並び替え
+filteredRecords.sort((a,b)=>{
+
+  if(sortOrder==="newest"){
+    return new Date(b.r.created_at||0) -
+           new Date(a.r.created_at||0);
+  }
+
+  if(sortOrder==="oldest"){
+    return new Date(a.r.created_at||0) -
+           new Date(b.r.created_at||0);
+  }
+
+  if(sortOrder==="priceHigh"){
+    return (Number(b.r.price)||0) -
+           (Number(a.r.price)||0);
+  }
+
+  if(sortOrder==="priceLow"){
+    return (Number(a.r.price)||0) -
+           (Number(b.r.price)||0);
+  }
+
+  return 0;
+});
 
  if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";

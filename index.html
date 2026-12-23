@@ -768,6 +768,7 @@ onchange="replaceImageOnly()"
 </div>
 
 
+
 <div class="filter-area">
 
   <select id="formatFilter" onchange="render()">
@@ -821,6 +822,13 @@ onchange="replaceImageOnly()"
     <option>70's J-ROCK/POPS</option>
     <option>60's J-ROCK/POPS</option>
     <option>50's J-ROCK/POPS</option>
+  </select>
+
+  <select id="sortOrder" onchange="render()">
+    <option value="newest">新しい順</option>
+    <option value="oldest">古い順</option>
+    <option value="priceHigh">評価額が高い順</option>
+    <option value="priceLow">評価額が低い順</option>
   </select>
 
 </div>

@@ -862,6 +862,8 @@ onchange="replaceImageOnly()"
 
 </div>
 
+<p id="resultCount" class="result-count"></p>
+
 <div id="records"></div>
 
 <!-- ページ送り -->
@@ -1382,6 +1384,10 @@ filteredRecords.sort((a,b)=>{
 
   return 0;
 });
+
+// 検索結果の件数を表示
+document.getElementById("resultCount").textContent =
+  "検索結果 " + filteredRecords.length + "件";
 
 // ページ数を計算
 const totalPages = Math.ceil(filteredRecords.length / recordsPerPage);

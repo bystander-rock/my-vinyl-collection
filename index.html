@@ -800,7 +800,7 @@ onchange="replaceImageOnly()"
 
 <div class="filter-area">
 
-  <select id="formatFilter" onchange="currentPage=1; render()">
+  <select id="formatFilter" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="">すべてのフォーマット</option>
     <option>LP</option>
     <option>12inch</option>
@@ -819,7 +819,7 @@ onchange="replaceImageOnly()"
     <option>others</option>
   </select>
 
-  <select id="genreFilter" onchange="currentPage=1; render()">
+  <select id="genreFilter" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="">すべてのジャンル</option>
     <option>2020's ROCK</option>
     <option>2010's ROCK</option>
@@ -853,7 +853,7 @@ onchange="replaceImageOnly()"
     <option>50's J-ROCK/POPS</option>
   </select>
 
-  <select id="sortOrder" onchange="currentPage=1; render()">
+  <select id="sortOrder" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="newest">新しい順</option>
     <option value="oldest">古い順</option>
     <option value="priceHigh">評価額が高い順</option>
@@ -956,20 +956,26 @@ let currentSection = "collection";
 function saveAppHistory(){
   const query = document.getElementById("searchInput").value;
   const searchType = document.getElementById("searchType").value;
+  const format = document.getElementById("formatFilter").value;
+  const genre = document.getElementById("genreFilter").value;
+  const sort = document.getElementById("sortOrder").value;
 
-  // 検索キーワードと検索対象を保存
+  // 検索・絞り込み条件を保存
   sessionStorage.setItem("vinylSearchQuery", query);
   sessionStorage.setItem("vinylSearchType", searchType);
-
-  // 現在のページ番号も保存
+  saveFilterState();
   sessionStorage.setItem("vinylCurrentPage", currentPage);
 
+  // 履歴に現在の状態を保存
   history.pushState({
     vinylApp: true,
     section: currentSection,
     query: query,
     searchType: searchType,
-    page: currentPage
+    page: currentPage,
+    format: format,
+    genre: genre,
+    sort: sort
   }, "");
 }
 
@@ -994,34 +1000,50 @@ function saveFilterState(){
 
 // アプリ起動時の履歴を初期設定
 function initializeAppHistory(){
+
   currentSection =
     sessionStorage.getItem("vinylCurrentSection") || "collection";
 
-  // 前回の検索キーワードを復元
+  // 検索キーワードを復元
   const savedQuery =
     sessionStorage.getItem("vinylSearchQuery") || "";
 
   document.getElementById("searchInput").value =
     savedQuery;
 
-  // 前回の検索対象を復元
+  // 検索対象を復元
   const savedSearchType =
     sessionStorage.getItem("vinylSearchType") || "artist";
 
   document.getElementById("searchType").value =
     savedSearchType;
 
-  // 前回のページ番号を復元
+  // フォーマットを復元
+  document.getElementById("formatFilter").value =
+    sessionStorage.getItem("vinylFormatFilter") || "";
+
+  // ジャンルを復元
+  document.getElementById("genreFilter").value =
+    sessionStorage.getItem("vinylGenreFilter") || "";
+
+  // 並び順を復元
+  document.getElementById("sortOrder").value =
+    sessionStorage.getItem("vinylSortOrder") || "newest";
+
+  // ページ番号を復元
   currentPage = Number(
     sessionStorage.getItem("vinylCurrentPage")
   ) || 1;
 
   history.replaceState({
     vinylApp: true,
-    section: "collection",
+    section: currentSection,
     query: savedQuery,
     searchType: savedSearchType,
-    page: currentPage
+    page: currentPage,
+    format: document.getElementById("formatFilter").value,
+    genre: document.getElementById("genreFilter").value,
+    sort: document.getElementById("sortOrder").value
   }, "");
 }
 

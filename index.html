@@ -399,18 +399,25 @@ body.app-ready{
 }
 
 
-/* フォーマット・ジャンル絞り込み */
+/* フォーマット・ジャンル・並び順 */
 .filter-area {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  margin: 8px 0 16px;
+  margin: 8px 0 8px;
 }
 
 .filter-area select {
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
+}
+
+/* 検索結果件数 */
+.result-count {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #666;
 }
 
 /* スマホ版 */

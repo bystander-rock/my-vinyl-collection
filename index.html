@@ -1524,6 +1524,9 @@ function changePage(page){
 
   currentPage = page;
 
+  // ブラウザの履歴に現在のページを保存
+  saveAppHistory();
+
   render();
 
   window.scrollTo({

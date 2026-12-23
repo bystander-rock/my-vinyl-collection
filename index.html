@@ -973,6 +973,25 @@ function saveAppHistory(){
   }, "");
 }
 
+// 絞り込み条件を保存
+function saveFilterState(){
+
+  sessionStorage.setItem(
+    "vinylFormatFilter",
+    document.getElementById("formatFilter").value
+  );
+
+  sessionStorage.setItem(
+    "vinylGenreFilter",
+    document.getElementById("genreFilter").value
+  );
+
+  sessionStorage.setItem(
+    "vinylSortOrder",
+    document.getElementById("sortOrder").value
+  );
+}
+
 // アプリ起動時の履歴を初期設定
 function initializeAppHistory(){
   currentSection =

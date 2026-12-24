@@ -2077,44 +2077,71 @@ async function removeRecord(i){
  }
 }
 
+
 async function exportRecords(){
  try{
-  const db=await imageDBReady;
+  if(!Array.isArray(records)){
+   throw new Error("レコードデータを確認できません。");
+  }
 
-  const tx=db.transaction("covers","readonly");
-  const store=tx.objectStore("covers");
+  const covers=[];
+  const savedIds=new Set();
 
-  const [keys,values]=await Promise.all([
-   new Promise((resolve,reject)=>{
-    const request=store.getAllKeys();
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error);
-   }),
-   new Promise((resolve,reject)=>{
-    const request=store.getAll();
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error);
-   })
-  ]);
+  // 各レコードの画像をサーバーから取得
+  for(const record of records){
 
-  const covers=await Promise.all(values.map((file,index)=>
-   new Promise((resolve,reject)=>{
+   if(!record.coverId || savedIds.has(record.coverId)){
+    continue;
+   }
+
+   if(!authToken){
+    throw new Error("ログイン情報を確認できません。");
+   }
+
+   const imageUrl =
+    "https://cultflowers.net/discogs-api/vinyl-image.php?id=" +
+    encodeURIComponent(record.coverId);
+
+   const response=await fetch(imageUrl,{
+    headers:{
+     "Authorization":"Bearer "+authToken
+    },
+    cache:"no-store"
+   });
+
+   if(!response.ok){
+    throw new Error(
+     "画像を取得できません。ID："+record.coverId+
+     " / HTTP "+response.status
+    );
+   }
+
+   const imageBlob=await response.blob();
+
+   const dataUrl=await new Promise((resolve,reject)=>{
     const reader=new FileReader();
 
     reader.onload=()=>{
-     resolve({
-      id:keys[index],
-      data:reader.result,
-      type:file.type||"application/octet-stream",
-      name:file.name||"",
-      lastModified:file.lastModified||0
-     });
+     resolve(reader.result);
     };
 
-    reader.onerror=()=>reject(reader.error);
-    reader.readAsDataURL(file);
-   })
-  ));
+    reader.onerror=()=>{
+     reject(reader.error);
+    };
+
+    reader.readAsDataURL(imageBlob);
+   });
+
+   covers.push({
+    id:record.coverId,
+    data:dataUrl,
+    type:imageBlob.type||"application/octet-stream",
+    name:"cover",
+    lastModified:Date.now()
+   });
+
+   savedIds.add(record.coverId);
+  }
 
   const backup={
    version:2,
@@ -2129,17 +2156,25 @@ async function exportRecords(){
 
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
+
   a.href=url;
   a.download="my-vinyl-collection-backup.json";
   a.click();
 
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 
-  alert("レコード情報とジャケット画像のバックアップが完了しました。");
+  alert(
+   "バックアップが完了しました。\n"+
+   "レコード："+records.length+"件\n"+
+   "画像："+covers.length+"枚"
+  );
 
  }catch(e){
   console.error(e);
-  alert("バックアップに失敗しました。データは変更されていません。");
+  alert(
+   "バックアップに失敗しました。\n"+
+   (e.message||"データは変更されていません。")
+  );
  }
 }
 

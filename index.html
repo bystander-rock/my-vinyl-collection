@@ -2272,6 +2272,72 @@ async function importRecords(){
  reader.readAsText(file);
 }
 
+
+async function validateBackup(){
+
+  const file = document.getElementById("importFile").files[0];
+
+  if(!file){
+    alert("バックアップファイルを選択してください");
+    return;
+  }
+
+  if(!authToken){
+    alert("ログインしてください");
+    return;
+  }
+
+  try{
+
+    const backup = JSON.parse(await file.text());
+
+    if(
+      !backup ||
+      backup.version !== 2 ||
+      !Array.isArray(backup.records) ||
+      !Array.isArray(backup.covers)
+    ){
+      throw new Error("バックアップ形式が正しくありません。");
+    }
+
+    const response = await fetch(
+      "https://cultflowers.net/discogs-api/vinyl-restore.php",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + authToken,
+          "Content-Type": "application/json",
+          "X-Restore-Mode": "validate"
+        },
+        body: JSON.stringify(backup),
+        cache: "no-store"
+      }
+    );
+
+    const result = await response.json();
+
+    if(!response.ok || !result.success || !result.validated){
+      throw new Error(result.message || "バックアップの検証に失敗しました。");
+    }
+
+    alert(
+      "バックアップの検証に成功しました。\n\n" +
+      "レコード：" + result.record_count + "件\n" +
+      "画像：" + result.cover_count + "枚\n\n" +
+      "現在の登録データは変更されていません。"
+    );
+
+  }catch(error){
+
+    console.error("Backup validation error:", error);
+
+    alert(
+      "バックアップの検証に失敗しました。\n" +
+      error.message
+    );
+  }
+}
+
 function handleImageChange(input){
  const file=input.files[0];
  const preview=document.getElementById("jacketPreview");

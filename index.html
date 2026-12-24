@@ -770,9 +770,18 @@ onchange="replaceImageOnly()"
 <section id="backupSection" class="card" style="display:none;">
 <h2>データのバックアップ</h2>
 <button onclick="exportRecords()">バックアップを保存する</button>
+
 <p>保存済みのバックアップファイルから復元できます。</p>
 <input id="importFile" type="file" accept=".json,application/json">
-<button class="secondary" onclick="importRecords()">バックアップから復元する</button>
+
+<button type="button" onclick="validateBackup()">
+バックアップを検証する
+</button>
+
+<button class="secondary" onclick="importRecords()">
+バックアップから復元する
+</button>
+
 </section>
 
 <section id="collectionSection" class="card">

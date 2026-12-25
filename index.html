@@ -1832,6 +1832,8 @@ function searchArtistPart(recordIndex,artistIndex){
 // 関連アーティスト追加画面を開く
 function openRelatedArtistForm(recordIndex){
 
+  console.log("関連アーティストボタンが押されました。番号:", recordIndex);
+
   const record = records[recordIndex];
 
   if(!record || !record.artist){

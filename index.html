@@ -1565,14 +1565,14 @@ const pageRecords = filteredRecords.slice(
 
 const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
    ?`<details>
-      <summary style="font-size:small;">収録曲（${r.tracklistData.filter(track=>track.position).length}曲）</summary>
-      <div style="font-size:small;">
+      <summary style="font-size:0.9em;">収録曲（${r.tracklistData.filter(track=>track.position).length}曲）</summary>
+      <div style="font-size:0.9em;">
        ${(()=>{
         let trackNumber=0;
 
         return r.tracklistData.map((track,trackIndex)=>{
          if(!track.position){
-          return `<div style="font-size:small; font-weight:bold; margin:10px 0 4px;">${escapeText(track.title)}</div>`;
+          return `<div style="font-size:0.9em; font-weight:bold; margin:10px 0 4px;">${escapeText(track.title)}</div>`;
          }
 
          trackNumber++;
@@ -1658,13 +1658,17 @@ ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((na
       }
     </div>
 
-    <div>
-  <a
-    href="https://www.discogs.com/release/${encodeURIComponent(r.discogsReleaseId)}"
-    target="_blank"
-    rel="noopener noreferrer"
-  >Data provided by Discogs.</a>
-</div>
+    ${
+  r.discogsReleaseId
+    ? `<div>
+         <a
+           href="https://www.discogs.com/release/${encodeURIComponent(r.discogsReleaseId)}"
+           target="_blank"
+           rel="noopener noreferrer"
+         >Data provided by Discogs.</a>
+       </div>`
+    : ""
+}
 
     ${
       r.discogsReleaseId

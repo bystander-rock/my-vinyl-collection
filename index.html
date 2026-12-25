@@ -1360,6 +1360,37 @@ async function getDiscogsMarketplaceStats(releaseId){
   };
 }
 
+// Discogs価格情報の一時保存（ページを開いている間のみ）
+const discogsMarketplaceCache = new Map();
+
+// レコードごとにDiscogs価格情報を更新
+async function refreshDiscogsMarketplacePrice(recordIndex){
+
+  const record = records[recordIndex];
+
+  if(!record || !record.discogsReleaseId){
+    alert("このレコードにはDiscogs Release IDが登録されていません。");
+    return;
+  }
+
+  try{
+    const data = await getDiscogsMarketplaceStats(
+      record.discogsReleaseId
+    );
+
+    discogsMarketplaceCache.set(
+      record.discogsReleaseId,
+      data
+    );
+
+    await render();
+
+  }catch(error){
+    console.error("Discogs価格取得エラー:", error);
+    alert("Discogs価格情報を取得できませんでした。");
+  }
+}
+
 async function render(){
  const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
  document.getElementById("total").textContent=

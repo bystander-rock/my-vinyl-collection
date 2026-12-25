@@ -1828,6 +1828,170 @@ function searchArtistPart(recordIndex,artistIndex){
  render();
 }
 
+
+// 関連アーティスト追加画面を開く
+function openRelatedArtistForm(recordIndex){
+
+  const record = records[recordIndex];
+
+  if(!record || !record.artist){
+    alert("アーティスト名が登録されていません。");
+    return;
+  }
+
+  const artists = record.artist
+    .split(",")
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  if(artists.length === 0){
+    alert("アーティスト名が登録されていません。");
+    return;
+  }
+
+  const options = artists
+    .map((artist, index) =>
+      `<option value="${index}">${escapeText(artist)}</option>`
+    )
+    .join("");
+
+  const formHtml = `
+    <div class="related-artist-form">
+      <h3>関連アーティストを追加</h3>
+
+      <label>対象アーティスト</label>
+      <select id="relatedTargetArtist">
+        ${options}
+      </select>
+
+      <label>関連アーティスト名</label>
+      <input
+        type="text"
+        id="relatedArtistName"
+        placeholder="関連アーティスト名を入力"
+      >
+
+      <label>関係の種類</label>
+      <select id="relatedArtistType">
+        <option value="メンバー・ソロ">メンバー・ソロ</option>
+        <option value="別バンド">別バンド</option>
+        <option value="プロジェクト">プロジェクト</option>
+        <option value="その他">その他</option>
+      </select>
+
+      <div class="actions">
+        <button type="button" onclick="saveRelatedArtist(${recordIndex})">
+          登録
+        </button>
+        <button type="button" class="cancel" onclick="closeRelatedArtistForm()">
+          キャンセル
+        </button>
+      </div>
+    </div>
+  `;
+
+  closeRelatedArtistForm();
+
+  const container = document.createElement("div");
+  container.id = "relatedArtistFormContainer";
+  container.innerHTML = formHtml;
+
+  const recordElement = document.querySelectorAll(".record")[recordIndex];
+  if(!recordElement){
+    return;
+  }
+
+  recordElement.appendChild(container);
+}
+
+// 関連アーティスト追加画面を閉じる
+function closeRelatedArtistForm(){
+  document.getElementById("relatedArtistFormContainer")?.remove();
+}
+
+
+// 関連アーティストをサーバーに登録
+async function saveRelatedArtist(recordIndex){
+
+  const record = records[recordIndex];
+
+  if(!record || !authToken){
+    alert("ログインが必要です。");
+    return;
+  }
+
+  const targetIndex = Number(
+    document.getElementById("relatedTargetArtist").value
+  );
+
+  const artists = record.artist
+    .split(",")
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  const artistName = artists[targetIndex];
+  const relatedArtistName = document
+    .getElementById("relatedArtistName")
+    .value
+    .trim();
+
+  const relationType = document
+    .getElementById("relatedArtistType")
+    .value;
+
+  if(!artistName || !relatedArtistName){
+    alert("関連アーティスト名を入力してください。");
+    return;
+  }
+
+  if(artistName.toLowerCase() === relatedArtistName.toLowerCase()){
+    alert("同じアーティストは登録できません。");
+    return;
+  }
+
+  try{
+
+    const response = await fetch(
+      "https://cultflowers.net/discogs-api/vinyl-artist-relations.php",
+      {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + authToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "create",
+          artist_name: artistName,
+          related_artist_name: relatedArtistName,
+          relation_type: relationType
+        })
+      }
+    );
+
+    if(response.status === 401 || response.status === 403){
+      const error = new Error("ログインの有効期限が切れています。");
+      error.authExpired = true;
+      throw error;
+    }
+
+    const data = await response.json();
+
+    if(!response.ok || !data.success){
+      throw new Error(data.error || "関連アーティストを登録できませんでした。");
+    }
+
+    alert("関連アーティストを登録しました。");
+    closeRelatedArtistForm();
+
+  }catch(error){
+
+    console.error("関連アーティスト登録エラー:", error);
+
+    alert(error.message || "登録中にエラーが発生しました。");
+
+  }
+}
+
 function searchTrackArtist(recordIndex,trackIndex,artistIndex){
  const artist=records[recordIndex]
   ?.tracklistData?.[trackIndex]

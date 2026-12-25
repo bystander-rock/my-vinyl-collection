@@ -1868,8 +1868,6 @@ const relatedArtistHtml = relatedArtistMap.size
   return `
     <div class="record">
   <div class="record-header">
-
-  <div class="record-header">
     <div class="record-title">
       <b>
         ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((name,artistIndex)=>`<a href="#" onclick="searchArtistPart(${i},${artistIndex}); return false;">${escapeText(name)}</a>`).join(", ")}

@@ -1756,12 +1756,12 @@ const getRelatedArtistsForPage = (artistName) => {
     }
 
     imageHtml = `
-      <img
-        src="${imageObjectUrl}"
-        alt="ジャケット画像"
-        style="display:block; width:160px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;"
-      >
-    `;
+  <img
+    src="${imageObjectUrl}"
+    alt="ジャケット画像"
+    style="display:block; width:160px; height:160px; max-width:100%; object-fit:cover; margin:0; border-radius:6px;"
+  >
+`;
 
   }catch(e){
     console.error("画像を読み込めませんでした",e);

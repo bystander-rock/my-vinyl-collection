@@ -1415,6 +1415,9 @@ async function refreshDiscogsMarketplacePrice(recordIndex){
 }
 
 async function render(){
+
+clearExpiredDiscogsCache();
+
  const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
  document.getElementById("total").textContent=
  "登録枚数："+records.length+"枚 / 評価額合計："+total.toLocaleString()+"円";

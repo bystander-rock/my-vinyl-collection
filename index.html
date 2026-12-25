@@ -1769,12 +1769,19 @@ const relatedArtistResults = await Promise.all(
 // 関連アーティストの重複を除去
 const relatedArtistMap = new Map();
 
-relatedArtistResults.flat().forEach(relation => {
-  const name = String(relation.related_artist_name || "").trim();
+relatedArtistResults.forEach((relations, artistIndex) => {
+  const sourceArtist = recordArtistNames[artistIndex];
 
-  if (name && !relatedArtistMap.has(name.toLowerCase())) {
-    relatedArtistMap.set(name.toLowerCase(), relation);
-  }
+  relations.forEach(relation => {
+    const name = String(relation.related_artist_name || "").trim();
+
+    if (name && !relatedArtistMap.has(name.toLowerCase())) {
+      relatedArtistMap.set(name.toLowerCase(), {
+        ...relation,
+        sourceArtist
+      });
+    }
+  });
 });
 
 const relatedArtistHtml = relatedArtistMap.size
@@ -1783,13 +1790,35 @@ const relatedArtistHtml = relatedArtistMap.size
       <small>
         関連アーティスト：
         ${Array.from(relatedArtistMap.values()).map(relation => `
-          <a
-            href="#"
-            data-artist="${escapeText(relation.related_artist_name)}"
-            onclick="searchRelatedArtist(this); return false;"
-          >${escapeText(relation.related_artist_name)}</a>
-          <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
-        `).join("、")}
+          <span style="display:inline-block; margin:2px 5px 2px 0;">
+            <a
+              href="#"
+              data-artist="${escapeText(relation.related_artist_name)}"
+              onclick="searchRelatedArtist(this); return false;"
+            >${escapeText(relation.related_artist_name)}</a>
+            <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
+
+            <button
+              type="button"
+              class="secondary"
+              style="font-size:11px; padding:3px 6px;"
+              data-id="${Number(relation.id)}"
+              data-source="${escapeText(relation.sourceArtist)}"
+              data-related="${escapeText(relation.related_artist_name)}"
+              data-type="${escapeText(relation.relation_type)}"
+              onclick="openRelatedArtistEditForm(this)"
+            >編集</button>
+
+            <button
+              type="button"
+              class="secondary"
+              style="font-size:11px; padding:3px 6px;"
+              data-id="${Number(relation.id)}"
+              data-related="${escapeText(relation.related_artist_name)}"
+              onclick="deleteRelatedArtist(this)"
+            >削除</button>
+          </span>
+        `).join("")}
       </small>
     </div>
   `

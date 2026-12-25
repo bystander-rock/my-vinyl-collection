@@ -1954,27 +1954,24 @@ function openRelatedArtistForm(recordIndex){
 
   closeRelatedArtistForm();
 
+  
   const container = document.createElement("div");
   container.id = "relatedArtistFormContainer";
   container.innerHTML = formHtml;
 
-  const recordElement = document.querySelector(
-  `.record button[onclick="openRelatedArtistForm(${recordIndex})"]`
-)?.closest(".record");
+  document.body.appendChild(container);
+  document.body.classList.add("related-artist-modal-open");
 
-if(!recordElement){
-  console.error("対象レコードが見つかりません:", recordIndex);
-  return;
-}
-
-recordElement.appendChild(container);
 }
 
 // 関連アーティスト追加画面を閉じる
-function closeRelatedArtistForm(){
-  document.getElementById("relatedArtistFormContainer")?.remove();
-}
 
+function closeRelatedArtistForm(){
+
+  document.getElementById("relatedArtistFormContainer")?.remove();
+
+  document.body.classList.remove("related-artist-modal-open");
+}
 
 // 関連アーティストをサーバーに登録
 async function saveRelatedArtist(recordIndex){

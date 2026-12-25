@@ -16,6 +16,28 @@ textarea{min-height:90px;font-family:inherit}
 button{background:#222;color:white;border:0;border-radius:7px;cursor:pointer}
 .record{border-top:1px solid #ddd;padding:14px 0}
 small{color:#666}
+/* レコード名と関連アーティストボタン */
+.record-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:6px;
+}
+
+.record-title{
+  flex:1;
+  min-width:180px;
+}
+
+.related-artist-button{
+  flex-shrink:0;
+  font-size:12px;
+  padding:6px 10px;
+  background:#555;
+  white-space:nowrap;
+}
 .secondary{background:#555}
 .cancel{background:#888}
 .actions{display:flex;gap:8px}
@@ -560,9 +582,10 @@ body.app-ready{
   </div>
 
   <!-- PC用メニュー -->
-  <nav class="desktop-menu">
+    <nav class="desktop-menu">
     <button type="button" onclick="showSection('collection')">コレクション</button>
     <button type="button" onclick="showSection('form')">レコード登録</button>
+    <button type="button" onclick="showSection('artistRelations')">関連アーティスト</button>
     <button type="button" onclick="showSection('backup')">バックアップ</button>
     <button type="button" onclick="logout()">ログアウト</button>
   </nav>
@@ -587,6 +610,7 @@ body.app-ready{
 
   <button type="button" onclick="showSection('collection')">コレクション</button>
   <button type="button" onclick="showSection('form')">レコード登録</button>
+ <button type="button" onclick="showSection('artistRelations')">関連アーティスト</button>
   <button type="button" onclick="showSection('backup')">バックアップ</button>
   <button type="button" onclick="logout()">ログアウト</button>
 

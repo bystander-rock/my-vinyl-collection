@@ -16,6 +16,43 @@ textarea{min-height:90px;font-family:inherit}
 button{background:#222;color:white;border:0;border-radius:7px;cursor:pointer}
 .record{border-top:1px solid #ddd;padding:14px 0}
 small{color:#666}
+
+/* ジャケット画像と基本情報の横並び */
+.record-info-layout{
+  display:flex;
+  align-items:flex-start;
+  gap:16px;
+  margin:8px 0;
+}
+
+.record-cover{
+  flex:0 0 160px;
+}
+
+.record-basic-info{
+  flex:1;
+  min-width:0;
+  font-size:13px;
+  line-height:1.8;
+  color:#555;
+}
+
+.record-notes{
+  margin-top:6px;
+  overflow-wrap:anywhere;
+}
+
+/* スマートフォン表示 */
+@media(max-width:600px){
+  .record-info-layout{
+    gap:10px;
+  }
+
+  .record-cover{
+    flex-basis:120px;
+  }
+}
+
 /* レコード名と関連アーティストボタン */
 .record-header{
   display:flex;
@@ -1703,7 +1740,7 @@ const getRelatedArtistsForPage = (artistName) => {
       <img
         src="${imageObjectUrl}"
         alt="ジャケット画像"
-        style="display:block; width:140px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;"
+        style="display:block; width:160px; max-width:100%; height:auto; margin:8px 0; border-radius:6px;"
       >
     `;
 
@@ -1830,7 +1867,7 @@ const relatedArtistHtml = relatedArtistMap.size
    
   return `
     <div class="record">
-  ${imageHtml}
+  <div class="record-header">
 
   <div class="record-header">
     <div class="record-title">
@@ -1847,21 +1884,25 @@ const relatedArtistHtml = relatedArtistMap.size
     >＋ 関連アーティストを追加</button>
   </div>
 
-  ${relatedArtistHtml}
-  
-  <small>
-  ${escapeText(r.format)} /
-  ${escapeText(r.label)} /
-  品番：${escapeText(r.number)} /
-  ${escapeText(r.country)} /
-  ${escapeText(r.year)}年
-  </small><br>
-    <small>
-    盤質：${escapeText(r.condition)} /
-    ジャケット：${escapeText(r.jacket)}
-  </small><br>
+    <div class="record-info-layout">
+    <div class="record-cover">
+      ${imageHtml}
+    </div>
 
-  ${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}
+    <div class="record-basic-info">
+      <div>フォーマット：${escapeText(r.format)}</div>
+      <div>レーベル：${escapeText(r.label)}</div>
+      <div>品番：${escapeText(r.number)}</div>
+      <div>国：${escapeText(r.country)}</div>
+      <div>発売年：${escapeText(r.year)}年</div>
+      <div>盤質：${escapeText(r.condition)}</div>
+      <div>ジャケット：${escapeText(r.jacket)}</div>
+
+      ${r.notes ? `<div class="record-notes">備考：${escapeText(r.notes)}</div>` : ""}
+    </div>
+  </div>
+
+  ${relatedArtistHtml}
 
   ${tracklistHtml}
 

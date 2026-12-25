@@ -1898,12 +1898,16 @@ function openRelatedArtistForm(recordIndex){
   container.id = "relatedArtistFormContainer";
   container.innerHTML = formHtml;
 
-  const recordElement = document.querySelectorAll(".record")[recordIndex];
-  if(!recordElement){
-    return;
-  }
+  const recordElement = document.querySelector(
+  `.record button[onclick="openRelatedArtistForm(${recordIndex})"]`
+)?.closest(".record");
 
-  recordElement.appendChild(container);
+if(!recordElement){
+  console.error("対象レコードが見つかりません:", recordIndex);
+  return;
+}
+
+recordElement.appendChild(container);
 }
 
 // 関連アーティスト追加画面を閉じる

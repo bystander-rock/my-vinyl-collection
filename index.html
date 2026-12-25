@@ -1379,9 +1379,12 @@ async function refreshDiscogsMarketplacePrice(recordIndex){
     );
 
     discogsMarketplaceCache.set(
-      record.discogsReleaseId,
-      data
-    );
+  record.discogsReleaseId,
+  {
+    ...data,
+    fetchedAt: Date.now()
+  }
+);
 
     await render();
 
@@ -1565,7 +1568,25 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
       </div>
      </details>`
    :"";
-  
+
+  // Discogs価格情報を取得済みの場合に表示
+  const cachedMarketplace =
+    r.discogsReleaseId
+      ? discogsMarketplaceCache.get(r.discogsReleaseId)
+      : null;
+
+  // 5時間以内の価格情報だけを表示
+  const marketplaceData =
+    cachedMarketplace &&
+    Date.now() - cachedMarketplace.fetchedAt < 5 * 60 * 60 * 1000
+      ? cachedMarketplace
+      : null;
+
+  const lowestPriceText =
+    marketplaceData && marketplaceData.lowestPrice !== null
+      ? "¥" + Math.round(marketplaceData.lowestPrice).toLocaleString("ja-JP")
+      : "未取得";
+   
   return `
   <div class="record">
   ${imageHtml}
@@ -1584,7 +1605,33 @@ ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((na
   盤質：${escapeText(r.condition)} /
   ジャケット：${escapeText(r.jacket)}
   </small><br>
-  <small>評価額：${(Number(r.price)||0).toLocaleString()}円</small>
+    <div style="margin:10px 0; line-height:1.9;">
+    <div>
+      自分の評価額：
+      <b>¥${(Number(r.price)||0).toLocaleString("ja-JP")}</b>
+    </div>
+
+    <div>
+      Discogs価格提案：
+      <b>未取得</b>
+    </div>
+
+    <div>
+      Discogs最安出品：
+      <b>${lowestPriceText}</b>
+    </div>
+
+    ${
+      r.discogsReleaseId
+        ? `<button
+             type="button"
+             class="secondary"
+             onclick="refreshDiscogsMarketplacePrice(${i})"
+           >Discogs価格を取得・更新</button>`
+        : `<small>Discogs Release ID未登録</small>`
+    }
+  </div>
+  
   ${r.notes?`<p class="notes">備考：${escapeText(r.notes)}</p>`:""}
     ${tracklistHtml}
   <div class="actions">

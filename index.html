@@ -1646,6 +1646,25 @@ const pageRecords = filteredRecords.slice(
   return;
  }
 
+// ページ内で同じアーティストの関連情報を重複取得しないためのキャッシュ
+const relatedArtistPromises = new Map();
+
+const getRelatedArtistsForPage = (artistName) => {
+  const key = artistName.trim().toLowerCase();
+
+  if (!relatedArtistPromises.has(key)) {
+    relatedArtistPromises.set(
+      key,
+      loadRelatedArtists(artistName).catch(error => {
+        console.error("関連アーティスト取得エラー:", artistName, error);
+        return [];
+      })
+    );
+  }
+
+  return relatedArtistPromises.get(key);
+};
+
  const html=await Promise.all(pageRecords.map(async ({r,i})=>{
   let imageHtml="";
 
@@ -1736,6 +1755,45 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
     marketplaceData && marketplaceData.lowestPrice !== null
       ? "¥" + Math.round(marketplaceData.lowestPrice).toLocaleString("ja-JP")
       : "未取得";
+
+  // このレコードに登録されているアーティストの関連情報を取得
+const recordArtistNames = String(r.artist || "")
+  .split(",")
+  .map(name => name.trim())
+  .filter(Boolean);
+
+const relatedArtistResults = await Promise.all(
+  recordArtistNames.map(name => getRelatedArtistsForPage(name))
+);
+
+// 関連アーティストの重複を除去
+const relatedArtistMap = new Map();
+
+relatedArtistResults.flat().forEach(relation => {
+  const name = String(relation.related_artist_name || "").trim();
+
+  if (name && !relatedArtistMap.has(name.toLowerCase())) {
+    relatedArtistMap.set(name.toLowerCase(), relation);
+  }
+});
+
+const relatedArtistHtml = relatedArtistMap.size
+  ? `
+    <div class="related-artist-list" style="margin:8px 0;">
+      <small>
+        関連アーティスト：
+        ${Array.from(relatedArtistMap.values()).map(relation => `
+          <a
+            href="#"
+            data-artist="${escapeText(relation.related_artist_name)}"
+            onclick="searchRelatedArtist(this); return false;"
+          >${escapeText(relation.related_artist_name)}</a>
+          <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
+        `).join("、")}
+      </small>
+    </div>
+  `
+  : "";
    
   return `
     <div class="record">
@@ -1755,6 +1813,9 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
       onclick="openRelatedArtistForm(${i})"
     >＋ 関連アーティストを追加</button>
   </div>
+
+  ${relatedArtistHtml}
+  
   <small>
   ${escapeText(r.format)} /
   ${escapeText(r.label)} /
@@ -1888,6 +1949,16 @@ function searchArtistPart(recordIndex,artistIndex){
  render();
 }
 
+function searchRelatedArtist(element){
+  const artist = element.dataset.artist;
+
+  if(!artist) return;
+
+  document.getElementById("searchInput").value = artist;
+  currentSection = "collection";
+  saveAppHistory();
+  render();
+}
 
 // 関連アーティスト追加画面を開く
 function openRelatedArtistForm(recordIndex){

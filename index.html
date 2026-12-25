@@ -17,7 +17,15 @@ button{background:#222;color:white;border:0;border-radius:7px;cursor:pointer}
 .record{border-top:1px solid #ddd;padding:14px 0}
 small{color:#666}
 
-/* ジャケット画像と基本情報の横並び */
+/* レコードタイトル */
+.record-title{
+  margin-bottom:10px;
+  font-size:16px;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+
+/* ジャケット画像と基本情報 */
 .record-info-layout{
   display:flex;
   align-items:flex-start;
@@ -27,6 +35,19 @@ small{color:#666}
 
 .record-cover{
   flex:0 0 160px;
+  width:160px;
+  height:160px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.record-cover img{
+  width:100% !important;
+  height:100% !important;
+  max-width:100%;
+  object-fit:contain;
+  display:block;
 }
 
 .record-basic-info{
@@ -37,7 +58,14 @@ small{color:#666}
   color:#555;
 }
 
-.record-notes{
+.record-basic-info > div{
+  display:inline-block;
+  margin:0 14px 4px 0;
+  vertical-align:top;
+}
+
+.record-basic-info .record-notes{
+  display:block;
   margin-top:6px;
   overflow-wrap:anywhere;
 }
@@ -49,35 +77,23 @@ small{color:#666}
   }
 
   .record-cover{
-    flex-basis:120px;
+    flex-basis:140px;
+    width:140px;
+    height:140px;
   }
-}
 
-/* レコード名と関連アーティストボタン */
-.record-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
-  gap:10px;
-  flex-wrap:nowrap;
-  margin-bottom:6px;
-}
+  .record-basic-info{
+    font-size:12px;
+    line-height:1.7;
+  }
 
-.record-title{
-  flex:1;
-  min-width:0;
-}
+  .record-basic-info > div{
+    margin-right:8px;
+  }
 
-.related-artist-button{
-  flex-shrink:0;
-  width:auto !important;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  font-size:11px;
-  padding:5px 9px;
-  background:#555;
-  white-space:nowrap;
+  .record-title{
+    font-size:15px;
+  }
 }
 .secondary{background:#555}
 .cancel{background:#888}
@@ -1866,21 +1882,14 @@ const relatedArtistHtml = relatedArtistMap.size
   : "";
    
   return `
-    <div class="record">
-  <div class="record-header">
+  <div class="record">
+
     <div class="record-title">
       <b>
         ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((name,artistIndex)=>`<a href="#" onclick="searchArtistPart(${i},${artistIndex}); return false;">${escapeText(name)}</a>`).join(", ")}
         — ${escapeText(r.album)}
       </b>
     </div>
-
-    <button
-      type="button"
-      class="related-artist-button"
-      onclick="openRelatedArtistForm(${i})"
-    >＋ 関連アーティストを追加</button>
-  </div>
 
     <div class="record-info-layout">
     <div class="record-cover">
@@ -1899,8 +1908,6 @@ const relatedArtistHtml = relatedArtistMap.size
       ${r.notes ? `<div class="record-notes">備考：${escapeText(r.notes)}</div>` : ""}
     </div>
   </div>
-
-  ${relatedArtistHtml}
 
   ${tracklistHtml}
 
@@ -1950,7 +1957,17 @@ const relatedArtistHtml = relatedArtistMap.size
            >Discogs価格を取得・更新</button>`
         : `<small>Discogs Release ID未登録</small>`
     }
-  </small>
+    </small>
+
+  ${relatedArtistHtml}
+
+  <div style="margin:8px 0;">
+    <button
+      type="button"
+      class="related-artist-button"
+      onclick="openRelatedArtistForm(${i})"
+    >＋ 関連アーティスト</button>
+  </div>
 
 <br>
   <div class="actions">

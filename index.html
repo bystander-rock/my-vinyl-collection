@@ -1613,26 +1613,26 @@ ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((na
   <small style="display:block; margin:10px 0; line-height:1.9;">
     <div>
       自分の評価額：
-      <b>¥${(Number(r.price)||0).toLocaleString("ja-JP")}</b>
+      ¥${(Number(r.price)||0).toLocaleString("ja-JP")}
     </div>
 
     <div>
       Discogs価格提案：
-      <b>未取得</b>
+      未取得
     </div>
 
     <div>
       Discogs最安出品：
-      <b>${lowestPriceText}</b>
+      ${lowestPriceText}
     </div>
 
     <div>
       Discogs出品数：
-      <b>${
+      ${
         marketplaceData && marketplaceData.numForSale !== null
           ? marketplaceData.numForSale.toLocaleString("ja-JP") + "件"
           : "未取得"
-      }</b>
+      }
     </div>
 
     ${

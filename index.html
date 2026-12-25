@@ -1635,7 +1635,13 @@ ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((na
       }
     </div>
 
-    <div>Data provided by Discogs.</div>
+    <div>
+  <a
+    href="https://www.discogs.com/release/${encodeURIComponent(r.discogsReleaseId)}"
+    target="_blank"
+    rel="noopener noreferrer"
+  >Data provided by Discogs.</a>
+</div>
 
     ${
       r.discogsReleaseId

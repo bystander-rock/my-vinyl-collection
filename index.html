@@ -1665,9 +1665,12 @@ genres:Array.from(
   jacket:document.getElementById("jacket").value,
   notes:document.getElementById("notes").value.trim(),
   tracklist:document.getElementById("tracklist").value.trim(),
-  tracklistData:discogsTracklistData.length
+    tracklistData:discogsTracklistData.length
  ?discogsTracklistData
  :parseManualTracklist(document.getElementById("tracklist").value),
+
+  discogsReleaseId:discogsReleaseId,
+
   price:Number(document.getElementById("price").value)||0
  };
 }
@@ -2536,6 +2539,8 @@ async function searchDiscogsByBarcode(barcode){
 }
 
 async function getDiscogsReleaseDetails(releaseId){
+ discogsReleaseId=String(releaseId);
+
  const resultsArea=document.getElementById("discogsResults");
 
  resultsArea.textContent="レコードの詳細情報を取得しています...";

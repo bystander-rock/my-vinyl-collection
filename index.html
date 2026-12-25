@@ -1324,6 +1324,42 @@ function performSearch(){
   render();
 }
 
+// Discogs Marketplace価格情報を取得
+async function getDiscogsMarketplaceStats(releaseId){
+
+  if(!releaseId){
+    throw new Error("Discogs Release IDがありません。");
+  }
+
+  const url =
+    "https://cultflowers.net/discogs-api/marketplace-stats.php?release_id=" +
+    encodeURIComponent(releaseId);
+
+  const response = await fetch(url);
+
+  if(!response.ok){
+    throw new Error("価格情報の取得に失敗しました。");
+  }
+
+  const data = await response.json();
+
+  if(!data.success){
+    throw new Error(data.error || "価格情報を取得できませんでした。");
+  }
+
+  return {
+    lowestPrice: data.lowest_price
+      ? Number(data.lowest_price.value)
+      : null,
+
+    currency: data.lowest_price
+      ? data.lowest_price.currency
+      : null,
+
+    numForSale: data.num_for_sale
+  };
+}
+
 async function render(){
  const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
  document.getElementById("total").textContent=

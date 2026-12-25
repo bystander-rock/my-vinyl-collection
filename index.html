@@ -59,14 +59,17 @@ small{color:#666}
 }
 
 .record-basic-info > div{
-  display:inline-block;
-  margin:0 14px 4px 0;
-  vertical-align:top;
+  display:flex;
+  flex-wrap:wrap;
+  column-gap:14px;
+  row-gap:0;
+  margin:0;
+  line-height:1.8;
 }
 
 .record-basic-info .record-notes{
   display:block;
-  margin-top:6px;
+  margin:0;
   overflow-wrap:anywhere;
 }
 
@@ -77,9 +80,9 @@ small{color:#666}
   }
 
   .record-cover{
-    flex-basis:140px;
-    width:140px;
-    height:140px;
+    flex-basis:160px;
+    width:160px;
+    height:160px;
   }
 
   .record-basic-info{
@@ -1896,16 +1899,26 @@ const relatedArtistHtml = relatedArtistMap.size
       ${imageHtml}
     </div>
 
-    <div class="record-basic-info">
-      <div>フォーマット：${escapeText(r.format)}</div>
-      <div>レーベル：${escapeText(r.label)}</div>
-      <div>品番：${escapeText(r.number)}</div>
-      <div>国：${escapeText(r.country)}</div>
-      <div>発売年：${escapeText(r.year)}年</div>
-      <div>盤質：${escapeText(r.condition)}</div>
-      <div>ジャケット：${escapeText(r.jacket)}</div>
+        <div class="record-basic-info">
+
+      <div>
+        <span>フォーマット：${escapeText(r.format)}</span>
+        <span>レーベル：${escapeText(r.label)}</span>
+      </div>
+
+      <div>
+        <span>品番：${escapeText(r.number)}</span>
+        <span>国：${escapeText(r.country)}</span>
+        <span>発売年：${escapeText(r.year)}年</span>
+      </div>
+
+      <div>
+        <span>盤質：${escapeText(r.condition)}</span>
+        <span>ジャケット：${escapeText(r.jacket)}</span>
+      </div>
 
       ${r.notes ? `<div class="record-notes">備考：${escapeText(r.notes)}</div>` : ""}
+
     </div>
   </div>
 

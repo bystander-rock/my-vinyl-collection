@@ -1368,6 +1368,21 @@ async function getDiscogsMarketplaceStats(releaseId){
 // Discogs価格情報の一時保存（ページを開いている間のみ）
 const discogsMarketplaceCache = new Map();
 
+// 期限切れのDiscogs価格情報を削除
+function clearExpiredDiscogsCache(){
+
+  const now = Date.now();
+  const maxAge = 5 * 60 * 60 * 1000;
+
+  for(const [releaseId, data] of discogsMarketplaceCache){
+
+    if(now - data.fetchedAt >= maxAge){
+      discogsMarketplaceCache.delete(releaseId);
+    }
+
+  }
+}
+
 // レコードごとにDiscogs価格情報を更新
 async function refreshDiscogsMarketplacePrice(recordIndex){
 

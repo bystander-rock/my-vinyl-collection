@@ -1635,12 +1635,23 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
       : "未取得";
    
   return `
-  <div class="record">
+    <div class="record">
   ${imageHtml}
-  <b<b>
-${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((name,artistIndex)=>`<a href="#" onclick="searchArtistPart(${i},${artistIndex}); return false;">${escapeText(name)}</a>`).join(", ")}
- — ${escapeText(r.album)}
-</b><br>
+
+  <div class="record-header">
+    <div class="record-title">
+      <b>
+        ${String(r.artist||"").split(",").map(name=>name.trim()).filter(Boolean).map((name,artistIndex)=>`<a href="#" onclick="searchArtistPart(${i},${artistIndex}); return false;">${escapeText(name)}</a>`).join(", ")}
+        — ${escapeText(r.album)}
+      </b>
+    </div>
+
+    <button
+      type="button"
+      class="related-artist-button"
+      onclick="openRelatedArtistForm(${i})"
+    >＋ 関連アーティストを追加</button>
+  </div>
   <small>
   ${escapeText(r.format)} /
   ${escapeText(r.label)} /

@@ -1407,6 +1407,49 @@ function clearExpiredDiscogsCache(){
   }
 }
 
+
+// 関連アーティスト一覧を取得
+async function loadRelatedArtists(artistName){
+
+  if(!authToken){
+    throw new Error("ログインが必要です。");
+  }
+
+  if(!artistName){
+    return [];
+  }
+
+  const url =
+    "https://cultflowers.net/discogs-api/vinyl-artist-relations.php?artist=" +
+    encodeURIComponent(artistName);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Authorization": "Bearer " + authToken
+    },
+    cache: "no-store"
+  });
+
+  if(response.status === 401 || response.status === 403){
+    const error = new Error("ログインの有効期限が切れています。");
+    error.authExpired = true;
+    throw error;
+  }
+
+  if(!response.ok){
+    throw new Error("関連アーティストを取得できませんでした。");
+  }
+
+  const data = await response.json();
+
+  if(!data.success || !Array.isArray(data.relations)){
+    throw new Error(data.error || "関連アーティストを取得できませんでした。");
+  }
+
+  return data.relations;
+}
+
 // レコードごとにDiscogs価格情報を更新
 async function refreshDiscogsMarketplacePrice(recordIndex){
 

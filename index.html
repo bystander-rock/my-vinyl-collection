@@ -1542,14 +1542,14 @@ const pageRecords = filteredRecords.slice(
 
 const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
    ?`<details>
-      <summary style="font-size:inherit;">収録曲（${r.tracklistData.filter(track=>track.position).length}曲）</summary>
-      <div>
+      <summary style="font-size:small;">収録曲（${r.tracklistData.filter(track=>track.position).length}曲）</summary>
+      <div style="font-size:small;">
        ${(()=>{
         let trackNumber=0;
 
         return r.tracklistData.map((track,trackIndex)=>{
          if(!track.position){
-          return `<div style="font-weight:bold; margin:10px 0 4px;">${escapeText(track.title)}</div>`;
+          return `<div style="font-size:small; font-weight:bold; margin:10px 0 4px;">${escapeText(track.title)}</div>`;
          }
 
          trackNumber++;

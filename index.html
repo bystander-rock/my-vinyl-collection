@@ -884,6 +884,26 @@ body.related-artist-modal-open{
 ></textarea>
 <input id="price" type="number" placeholder="現在の評価額（円）">
 
+<!-- 関連アーティスト -->
+<div id="formRelatedArtists" style="margin:16px 0;">
+
+  <label style="display:block; font-weight:bold; margin-bottom:8px;">
+    関連アーティスト
+  </label>
+
+  <div id="formRelatedArtistList">
+    <small>アーティスト名を入力すると関連アーティストが表示されます。</small>
+  </div>
+
+  <div style="margin-top:10px;">
+    <button
+      type="button"
+      class="secondary"
+      onclick="addFormRelatedArtist()"
+    >＋ 関連アーティストを追加</button>
+  </div>
+
+</div>
 
 <label>ジャケット画像</label>
 
@@ -1771,6 +1791,103 @@ const getRelatedArtistsForPage = (artistName) => {
 
   return relatedArtistPromises.get(key);
 };
+
+// 登録・編集フォームに関連アーティストを表示
+async function renderFormRelatedArtists(){
+
+  const container = document.getElementById("formRelatedArtistList");
+  const artistInput = document.getElementById("artist");
+
+  if(!container || !artistInput){
+    return;
+  }
+
+  const artistNames = artistInput.value
+    .split(",")
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  if(artistNames.length === 0){
+    container.innerHTML =
+      "<small>アーティスト名を入力すると関連アーティストが表示されます。</small>";
+    return;
+  }
+
+  container.innerHTML = "<small>読み込み中...</small>";
+
+  try{
+
+    const results = await Promise.all(
+      artistNames.map(name => getRelatedArtistsForPage(name))
+    );
+
+    const relationMap = new Map();
+
+    results.forEach((relations, index) => {
+
+      relations.forEach(relation => {
+
+        const name = String(relation.related_artist_name || "").trim();
+
+        if(name && !relationMap.has(name.toLowerCase())){
+          relationMap.set(name.toLowerCase(), {
+            ...relation,
+            sourceArtist: artistNames[index]
+          });
+        }
+
+      });
+
+    });
+
+    if(relationMap.size === 0){
+      container.innerHTML = "<small>登録済みの関連アーティストはありません。</small>";
+      return;
+    }
+
+    container.innerHTML = Array.from(relationMap.values()).map(relation => `
+      <div style="margin:6px 0;">
+        <a
+          href="#"
+          data-artist="${escapeText(relation.related_artist_name)}"
+          onclick="searchRelatedArtist(this); return false;"
+        >${escapeText(relation.related_artist_name)}</a>
+
+        <small style="color:#888;">
+          （${escapeText(relation.relation_type)}）
+        </small>
+
+        <button
+          type="button"
+          class="secondary"
+          style="font-size:11px; padding:3px 6px;"
+          data-id="${Number(relation.id)}"
+          data-source="${escapeText(relation.sourceArtist)}"
+          data-related="${escapeText(relation.related_artist_name)}"
+          data-type="${escapeText(relation.relation_type)}"
+          onclick="openRelatedArtistEditForm(this)"
+        >編集</button>
+
+        <button
+          type="button"
+          class="secondary"
+          style="font-size:11px; padding:3px 6px;"
+          data-id="${Number(relation.id)}"
+          data-related="${escapeText(relation.related_artist_name)}"
+          onclick="deleteRelatedArtist(this)"
+        >削除</button>
+      </div>
+    `).join("");
+
+  }catch(error){
+
+    console.error("フォーム内関連アーティスト表示エラー:", error);
+
+    container.innerHTML =
+      "<small>関連アーティストを読み込めませんでした。</small>";
+
+  }
+}
 
  const html=await Promise.all(pageRecords.map(async ({r,i})=>{
   let imageHtml="";
@@ -2694,6 +2811,8 @@ async function editRecord(i){
  discogsCoverBlob=null;
  editingIndex=i;
  fillForm(records[i]);
+  
+  await renderFormRelatedArtists();
 
 document.body.classList.add("editing-modal");
 document.getElementById("recordFormSection").classList.add("edit-modal");

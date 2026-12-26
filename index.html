@@ -788,15 +788,15 @@ body.related-artist-modal-open{
 </header>
 
 <section id="recordFormSection" class="card" style="display:none;">
-<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+<div style="display:flex; align-items:center; margin-bottom:15px;">
   <h2 id="formTitle" style="margin:0;">レコードを登録</h2>
 
   <button
-  type="button"
-  onclick="cancelEdit()"
-  aria-label="閉じる"
-  style="display:block; margin-left:auto; background:none; border:none; color:#555; font-size:14px; padding:5px 8px; line-height:1.4; cursor:pointer;"
->× 閉じる</button>
+    type="button"
+    onclick="cancelEdit()"
+    aria-label="閉じる"
+    style="margin-left:auto; flex:0 0 auto; width:auto; background:none; border:none; color:#555; font-size:14px; padding:5px 8px; line-height:1.4; cursor:pointer;"
+  >× 閉じる</button>
 </div>
 <input id="artist" placeholder="アーティスト名">
 <input id="album" placeholder="アルバム・タイトル">

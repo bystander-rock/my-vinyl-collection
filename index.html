@@ -2973,6 +2973,8 @@ async function editRecord(i){
  editingIndex=i;
  fillForm(records[i]);
 
+document.getElementById("formTitle").textContent="レコードを編集";
+
 document.body.classList.add("editing-modal");
 document.getElementById("recordFormSection").classList.add("edit-modal");
 
@@ -3021,7 +3023,6 @@ removeImageButton.style.display=records[i].coverId ? "inline-block" : "none";
   }
  }
 
- document.getElementById("formTitle").textContent="レコードを編集";
  document.getElementById("saveButton").textContent="変更を保存する";
  document.getElementById("cancelButton").style.display="block";
 }

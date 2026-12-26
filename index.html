@@ -1801,169 +1801,6 @@ const getRelatedArtistsForPage = (artistName) => {
   return relatedArtistPromises.get(key);
 };
 
-// 登録・編集フォームに関連アーティストを表示
-async function renderFormRelatedArtists(){
-
-  const container = document.getElementById("formRelatedArtistList");
-  const artistInput = document.getElementById("artist");
-
-  if(!container || !artistInput){
-    return;
-  }
-
-  const artistNames = artistInput.value
-    .split(",")
-    .map(name => name.trim())
-    .filter(Boolean);
-
-  if(artistNames.length === 0){
-    container.innerHTML =
-      "<small>アーティスト名を入力すると関連アーティストが表示されます。</small>";
-    return;
-  }
-
-  container.innerHTML = "<small>読み込み中...</small>";
-
-  try{
-
-    const results = await Promise.all(
-      artistNames.map(name => getRelatedArtistsForPage(name))
-    );
-
-    const relationMap = new Map();
-
-    results.forEach((relations, index) => {
-
-      relations.forEach(relation => {
-
-        const name = String(relation.related_artist_name || "").trim();
-
-        if(name && !relationMap.has(name.toLowerCase())){
-          relationMap.set(name.toLowerCase(), {
-            ...relation,
-            sourceArtist: artistNames[index]
-          });
-        }
-
-      });
-
-    });
-
-    if(relationMap.size === 0){
-      container.innerHTML = "<small>登録済みの関連アーティストはありません。</small>";
-      return;
-    }
-
-    container.innerHTML = Array.from(relationMap.values()).map(relation => `
-      <div style="margin:6px 0;">
-        <a
-          href="#"
-          data-artist="${escapeText(relation.related_artist_name)}"
-          onclick="searchRelatedArtist(this); return false;"
-        >${escapeText(relation.related_artist_name)}</a>
-
-        <small style="color:#888;">
-          （${escapeText(relation.relation_type)}）
-        </small>
-
-        <button
-          type="button"
-          class="secondary"
-          style="font-size:11px; padding:3px 6px;"
-          data-id="${Number(relation.id)}"
-          data-source="${escapeText(relation.sourceArtist)}"
-          data-related="${escapeText(relation.related_artist_name)}"
-          data-type="${escapeText(relation.relation_type)}"
-          onclick="openRelatedArtistEditForm(this)"
-        >編集</button>
-
-        <button
-          type="button"
-          class="secondary"
-          style="font-size:11px; padding:3px 6px;"
-          data-id="${Number(relation.id)}"
-          data-related="${escapeText(relation.related_artist_name)}"
-          onclick="deleteRelatedArtist(this)"
-        >削除</button>
-      </div>
-    `).join("");
-
-  }catch(error){
-
-    console.error("フォーム内関連アーティスト表示エラー:", error);
-
-    container.innerHTML =
-      "<small>関連アーティストを読み込めませんでした。</small>";
-
-  }
-}
-
-// フォーム内に関連アーティスト追加欄を表示
-function addFormRelatedArtist(){
-
-  const artistInput = document.getElementById("artist");
-  const artistNames = artistInput.value
-    .split(",")
-    .map(name => name.trim())
-    .filter(Boolean);
-
-  if(artistNames.length === 0){
-    alert("先にアーティスト名を入力してください。");
-    return;
-  }
-
-  // 追加欄がすでにあれば重複表示しない
-  if(document.getElementById("formRelatedArtistEntry")){
-    return;
-  }
-
-  const options = artistNames.map((artist, index) => `
-    <option value="${index}">${escapeText(artist)}</option>
-  `).join("");
-
-  const form = document.createElement("div");
-  form.id = "formRelatedArtistEntry";
-  form.style.cssText =
-    "margin-top:12px; padding:12px; border:1px solid #ddd; border-radius:6px;";
-
-  form.innerHTML = `
-    <label>対象アーティスト</label>
-    <select id="formRelatedTargetArtist">
-      ${options}
-    </select>
-
-    <label>関連アーティスト名</label>
-    <input
-      type="text"
-      id="formRelatedArtistName"
-      placeholder="関連アーティスト名を入力"
-    >
-
-    <label>関係の種類</label>
-    <select id="formRelatedArtistType">
-      <option value="メンバー・ソロ">メンバー・ソロ</option>
-      <option value="別バンド">別バンド</option>
-      <option value="プロジェクト">プロジェクト</option>
-      <option value="その他">その他</option>
-    </select>
-
-    <div style="display:flex; gap:8px; margin-top:10px;">
-      <button
-        type="button"
-        onclick="saveFormRelatedArtist()"
-      >登録</button>
-
-      <button
-        type="button"
-        class="cancel"
-        onclick="document.getElementById('formRelatedArtistEntry').remove()"
-      >キャンセル</button>
-    </div>
-  `;
-
-  document.getElementById("formRelatedArtists").appendChild(form);
-}
-
  const html=await Promise.all(pageRecords.map(async ({r,i})=>{
   let imageHtml="";
 
@@ -2263,6 +2100,169 @@ if(totalPages > 1){
 }
 
 pagination.innerHTML = paginationHtml;
+}
+
+// 登録・編集フォームに関連アーティストを表示
+async function renderFormRelatedArtists(){
+
+  const container = document.getElementById("formRelatedArtistList");
+  const artistInput = document.getElementById("artist");
+
+  if(!container || !artistInput){
+    return;
+  }
+
+  const artistNames = artistInput.value
+    .split(",")
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  if(artistNames.length === 0){
+    container.innerHTML =
+      "<small>アーティスト名を入力すると関連アーティストが表示されます。</small>";
+    return;
+  }
+
+  container.innerHTML = "<small>読み込み中...</small>";
+
+  try{
+
+    const results = await Promise.all(
+  artistNames.map(name => loadRelatedArtists(name))
+);
+
+    const relationMap = new Map();
+
+    results.forEach((relations, index) => {
+
+      relations.forEach(relation => {
+
+        const name = String(relation.related_artist_name || "").trim();
+
+        if(name && !relationMap.has(name.toLowerCase())){
+          relationMap.set(name.toLowerCase(), {
+            ...relation,
+            sourceArtist: artistNames[index]
+          });
+        }
+
+      });
+
+    });
+
+    if(relationMap.size === 0){
+      container.innerHTML = "<small>登録済みの関連アーティストはありません。</small>";
+      return;
+    }
+
+    container.innerHTML = Array.from(relationMap.values()).map(relation => `
+      <div style="margin:6px 0;">
+        <a
+          href="#"
+          data-artist="${escapeText(relation.related_artist_name)}"
+          onclick="searchRelatedArtist(this); return false;"
+        >${escapeText(relation.related_artist_name)}</a>
+
+        <small style="color:#888;">
+          （${escapeText(relation.relation_type)}）
+        </small>
+
+        <button
+          type="button"
+          class="secondary"
+          style="font-size:11px; padding:3px 6px;"
+          data-id="${Number(relation.id)}"
+          data-source="${escapeText(relation.sourceArtist)}"
+          data-related="${escapeText(relation.related_artist_name)}"
+          data-type="${escapeText(relation.relation_type)}"
+          onclick="openRelatedArtistEditForm(this)"
+        >編集</button>
+
+        <button
+          type="button"
+          class="secondary"
+          style="font-size:11px; padding:3px 6px;"
+          data-id="${Number(relation.id)}"
+          data-related="${escapeText(relation.related_artist_name)}"
+          onclick="deleteRelatedArtist(this)"
+        >削除</button>
+      </div>
+    `).join("");
+
+  }catch(error){
+
+    console.error("フォーム内関連アーティスト表示エラー:", error);
+
+    container.innerHTML =
+      "<small>関連アーティストを読み込めませんでした。</small>";
+
+  }
+}
+
+// フォーム内に関連アーティスト追加欄を表示
+function addFormRelatedArtist(){
+
+  const artistInput = document.getElementById("artist");
+  const artistNames = artistInput.value
+    .split(",")
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  if(artistNames.length === 0){
+    alert("先にアーティスト名を入力してください。");
+    return;
+  }
+
+  // 追加欄がすでにあれば重複表示しない
+  if(document.getElementById("formRelatedArtistEntry")){
+    return;
+  }
+
+  const options = artistNames.map((artist, index) => `
+    <option value="${index}">${escapeText(artist)}</option>
+  `).join("");
+
+  const form = document.createElement("div");
+  form.id = "formRelatedArtistEntry";
+  form.style.cssText =
+    "margin-top:12px; padding:12px; border:1px solid #ddd; border-radius:6px;";
+
+  form.innerHTML = `
+    <label>対象アーティスト</label>
+    <select id="formRelatedTargetArtist">
+      ${options}
+    </select>
+
+    <label>関連アーティスト名</label>
+    <input
+      type="text"
+      id="formRelatedArtistName"
+      placeholder="関連アーティスト名を入力"
+    >
+
+    <label>関係の種類</label>
+    <select id="formRelatedArtistType">
+      <option value="メンバー・ソロ">メンバー・ソロ</option>
+      <option value="別バンド">別バンド</option>
+      <option value="プロジェクト">プロジェクト</option>
+      <option value="その他">その他</option>
+    </select>
+
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button
+        type="button"
+        onclick="saveFormRelatedArtist()"
+      >登録</button>
+
+      <button
+        type="button"
+        class="cancel"
+        onclick="document.getElementById('formRelatedArtistEntry').remove()"
+      >キャンセル</button>
+    </div>
+  `;
+
+  document.getElementById("formRelatedArtists").appendChild(form);
 }
 
 function searchArtist(index){

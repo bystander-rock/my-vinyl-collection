@@ -788,7 +788,16 @@ body.related-artist-modal-open{
 </header>
 
 <section id="recordFormSection" class="card" style="display:none;">
-<h2 id="formTitle">レコードを登録</h2>
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+  <h2 id="formTitle" style="margin:0;">レコードを登録</h2>
+
+  <button
+    type="button"
+    onclick="cancelEdit()"
+    aria-label="閉じる"
+    style="background:none; border:none; color:#555; font-size:28px; padding:0 5px; line-height:1; cursor:pointer;"
+  >×</button>
+</div>
 <input id="artist" placeholder="アーティスト名">
 <input id="album" placeholder="アルバム・タイトル">
 <input id="label" placeholder="レーベル">
@@ -1887,6 +1896,72 @@ async function renderFormRelatedArtists(){
       "<small>関連アーティストを読み込めませんでした。</small>";
 
   }
+}
+
+// フォーム内に関連アーティスト追加欄を表示
+function addFormRelatedArtist(){
+
+  const artistInput = document.getElementById("artist");
+  const artistNames = artistInput.value
+    .split(",")
+    .map(name => name.trim())
+    .filter(Boolean);
+
+  if(artistNames.length === 0){
+    alert("先にアーティスト名を入力してください。");
+    return;
+  }
+
+  // 追加欄がすでにあれば重複表示しない
+  if(document.getElementById("formRelatedArtistEntry")){
+    return;
+  }
+
+  const options = artistNames.map((artist, index) => `
+    <option value="${index}">${escapeText(artist)}</option>
+  `).join("");
+
+  const form = document.createElement("div");
+  form.id = "formRelatedArtistEntry";
+  form.style.cssText =
+    "margin-top:12px; padding:12px; border:1px solid #ddd; border-radius:6px;";
+
+  form.innerHTML = `
+    <label>対象アーティスト</label>
+    <select id="formRelatedTargetArtist">
+      ${options}
+    </select>
+
+    <label>関連アーティスト名</label>
+    <input
+      type="text"
+      id="formRelatedArtistName"
+      placeholder="関連アーティスト名を入力"
+    >
+
+    <label>関係の種類</label>
+    <select id="formRelatedArtistType">
+      <option value="メンバー・ソロ">メンバー・ソロ</option>
+      <option value="別バンド">別バンド</option>
+      <option value="プロジェクト">プロジェクト</option>
+      <option value="その他">その他</option>
+    </select>
+
+    <div style="display:flex; gap:8px; margin-top:10px;">
+      <button
+        type="button"
+        onclick="saveFormRelatedArtist()"
+      >登録</button>
+
+      <button
+        type="button"
+        class="cancel"
+        onclick="document.getElementById('formRelatedArtistEntry').remove()"
+      >キャンセル</button>
+    </div>
+  `;
+
+  document.getElementById("formRelatedArtists").appendChild(form);
 }
 
  const html=await Promise.all(pageRecords.map(async ({r,i})=>{

@@ -74,6 +74,49 @@ small{color:#666}
   overflow-wrap:anywhere;
 }
 
+
+/* 評価額・Discogsデータ */
+.record-price-info{
+  margin:10px 0;
+  font-size:13px;
+  line-height:1.6;
+  color:#555;
+}
+
+.record-own-price{
+  margin-bottom:8px;
+}
+
+.record-discogs-title{
+  font-weight:bold;
+  margin-bottom:2px;
+}
+
+.record-discogs-row{
+  display:flex;
+  flex-wrap:wrap;
+  column-gap:20px;
+  row-gap:0;
+  line-height:1.6;
+}
+
+.record-discogs-link{
+  margin-top:3px;
+}
+
+/* スマートフォン表示 */
+@media(max-width:600px){
+  .record-price-info{
+    font-size:13px;
+    line-height:1.5;
+  }
+
+  .record-discogs-row{
+    column-gap:16px;
+    line-height:1.5;
+  }
+}
+
 /* スマートフォン表示 */
 @media(max-width:600px){
   .record-info-layout{

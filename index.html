@@ -792,11 +792,12 @@ body.related-artist-modal-open{
   <h2 id="formTitle" style="margin:0;">レコードを登録</h2>
 
   <button
-    type="button"
-    onclick="cancelEdit()"
-    aria-label="閉じる"
-    style="margin-left:auto; flex:0 0 auto; width:auto; background:none; border:none; color:#555; font-size:14px; padding:5px 8px; line-height:1.4; cursor:pointer;"
-  >× 閉じる</button>
+  type="button"
+  id="closeEditButton"
+  onclick="cancelEdit()"
+  aria-label="閉じる"
+  style="display:none; margin-left:auto; flex:0 0 auto; width:auto; background:none; border:none; color:#555; font-size:14px; padding:5px 8px; line-height:1.4; cursor:pointer;"
+>× 閉じる</button>
 </div>
 <input id="artist" placeholder="アーティスト名">
 <input id="album" placeholder="アルバム・タイトル">
@@ -1147,6 +1148,17 @@ document.getElementById("sortOrder").value = "newest";
 
 }
 
+// 新規登録画面を開くときは編集状態をリセット
+if(section === "form"){
+  clearForm();
+
+  document.getElementById("formTitle").textContent = "レコードを登録";
+  document.getElementById("closeEditButton").style.display = "none";
+
+  document.getElementById("saveButton").textContent = "登録する";
+  document.getElementById("cancelButton").style.display = "none";
+}
+  
   currentSection = section;
 
   sessionStorage.setItem("vinylCurrentSection", section);
@@ -2860,6 +2872,18 @@ document.querySelectorAll('input[name="genre"]').forEach(input=>{
  document.getElementById("coverImage").value="";
  document.getElementById("jacketPreview").src="";
  document.getElementById("jacketPreview").style.display="none";
+
+// 関連アーティストの表示と入力欄をクリア
+const relatedList = document.getElementById("formRelatedArtistList");
+if(relatedList){
+  relatedList.innerHTML = "";
+}
+
+const relatedEntry = document.getElementById("formRelatedArtistEntry");
+if(relatedEntry){
+  relatedEntry.remove();
+}
+
 }
 
 document.getElementById("tracklist").addEventListener("input",()=>{
@@ -2974,6 +2998,7 @@ async function editRecord(i){
  fillForm(records[i]);
 
 document.getElementById("formTitle").textContent="レコードを編集";
+document.getElementById("closeEditButton").style.display="block";
 
 document.body.classList.add("editing-modal");
 document.getElementById("recordFormSection").classList.add("edit-modal");

@@ -1929,53 +1929,6 @@ const relatedArtistHtml = relatedArtistMap.size
   ${tracklistHtml}
 
   <small style="display:block; margin:10px 0; line-height:1.9;">
-    <div>
-      自分の評価額：
-      ¥${(Number(r.price)||0).toLocaleString("ja-JP")}
-    </div>
-
-    <div>
-      Discogs価格提案：
-      未取得
-    </div>
-
-    <div>
-      Discogs最安出品：
-      ${lowestPriceText}
-    </div>
-
-    <div>
-      Discogs出品数：
-      ${
-        marketplaceData && marketplaceData.numForSale !== null
-          ? marketplaceData.numForSale.toLocaleString("ja-JP") + "件"
-          : "未取得"
-      }
-    </div>
-
-    ${
-  r.discogsReleaseId
-    ? `<div>
-         <a
-           href="https://www.discogs.com/release/${encodeURIComponent(r.discogsReleaseId)}"
-           target="_blank"
-           rel="noopener noreferrer"
-         >Data provided by Discogs.</a>
-       </div>`
-    : ""
-}
-
-    ${
-      r.discogsReleaseId
-        ? `<button
-             type="button"
-             class="secondary"
-             onclick="refreshDiscogsMarketplacePrice(${i})"
-           >Discogs価格を取得・更新</button>`
-        : `<small>Discogs Release ID未登録</small>`
-    }
-    </small>
-
   ${relatedArtistHtml}
 
   <div style="margin:8px 0;">

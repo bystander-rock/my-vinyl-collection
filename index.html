@@ -2459,7 +2459,12 @@ async function deleteRelatedArtist(button){
     }
 
     alert("関連アーティストを削除しました。");
-    render();
+
+if(document.getElementById("formRelatedArtistList")){
+  await renderFormRelatedArtists();
+}
+
+await render();
 
   }catch(error){
     console.error("関連アーティスト削除エラー:",error);

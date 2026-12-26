@@ -2811,11 +2811,11 @@ async function editRecord(i){
  discogsCoverBlob=null;
  editingIndex=i;
  fillForm(records[i]);
-  
-  await renderFormRelatedArtists();
 
 document.body.classList.add("editing-modal");
 document.getElementById("recordFormSection").classList.add("edit-modal");
+
+renderFormRelatedArtists();
 
  const preview=document.getElementById("jacketPreview");
  const fileInput=document.getElementById("coverImage");

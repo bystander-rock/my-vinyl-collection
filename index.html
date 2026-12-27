@@ -1960,12 +1960,14 @@ const relatedArtistHtml = relatedArtistMap.size
       <span>関連アーティスト：</span>
       ${Array.from(relatedArtistMap.values()).map(relation => `
         <span style="display:inline-block; margin:2px 8px 2px 0;">
-          <a
-            href="#"
-            data-artist="${escapeText(relation.related_artist_name)}"
-            onclick="searchRelatedArtist(this); return false;"
-          >${escapeText(relation.related_artist_name)}</a>
-           </a><span style="color:#888; margin-left:0.25em;">（${escapeText(relation.relation_type)}）</span>
+                    <span style="display:inline-flex; align-items:baseline; gap:3px;">
+            <a
+              href="#"
+              data-artist="${escapeText(relation.related_artist_name)}"
+              onclick="searchRelatedArtist(this); return false;"
+            >${escapeText(relation.related_artist_name)}</a>
+            <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
+          </span>
         </span>
       `).join("")}
     </div>
@@ -2240,8 +2242,11 @@ async function renderFormRelatedArtists(){
     }
 
     container.innerHTML = Array.from(relationMap.values()).map(relation => `
-      <div style="margin:6px 0;">
-                        <span>${escapeText(relation.related_artist_name)}</span><small style="color:#888; margin-left:0.25em;">（${escapeText(relation.relation_type)}）</small>
+            <div style="margin:6px 0;">
+        <span style="display:inline-flex; align-items:baseline; gap:3px;">
+          <span>${escapeText(relation.related_artist_name)}</span>
+          <small style="color:#888;">（${escapeText(relation.relation_type)}）</small>
+        </span>
 
                 <span style="display:inline-flex; gap:10px; margin-left:12px; vertical-align:middle;">
 

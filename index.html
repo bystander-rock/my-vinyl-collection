@@ -1956,16 +1956,18 @@ relatedArtistResults.forEach((relations, artistIndex) => {
 
 const relatedArtistHtml = relatedArtistMap.size
   ? `
-    <div class="related-artist-list" style="margin:8px 0;">
-      <small>
-        関連アーティスト：
-        ${Array.from(relatedArtistMap.values()).map(relation => `
-          <span style="display:inline-block; margin:2px 8px 2px 0;">
-            <span>${escapeText(relation.related_artist_name)}</span>
-            <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
-          </span>
-        `).join("")}
-      </small>
+    <div class="related-artist-list" style="margin:8px 0; font-size:inherit;">
+      <span>関連アーティスト：</span>
+      ${Array.from(relatedArtistMap.values()).map(relation => `
+        <span style="display:inline-block; margin:2px 8px 2px 0;">
+          <a
+            href="#"
+            data-artist="${escapeText(relation.related_artist_name)}"
+            onclick="searchRelatedArtist(this); return false;"
+          >${escapeText(relation.related_artist_name)}</a>
+          <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
+        </span>
+      `).join("")}
     </div>
   `
   : "";

@@ -1960,29 +1960,9 @@ const relatedArtistHtml = relatedArtistMap.size
       <small>
         関連アーティスト：
         ${Array.from(relatedArtistMap.values()).map(relation => `
-          <span style="display:inline-block; margin:2px 5px 2px 0;">
+          <span style="display:inline-block; margin:2px 8px 2px 0;">
             <span>${escapeText(relation.related_artist_name)}</span>
             <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
-
-            <button
-              type="button"
-              class="secondary"
-              style="font-size:11px; padding:3px 6px;"
-              data-id="${Number(relation.id)}"
-              data-source="${escapeText(relation.sourceArtist)}"
-              data-related="${escapeText(relation.related_artist_name)}"
-              data-type="${escapeText(relation.relation_type)}"
-              onclick="openRelatedArtistEditForm(this)"
-            >編集</button>
-
-            <button
-              type="button"
-              class="secondary"
-              style="font-size:11px; padding:3px 6px;"
-              data-id="${Number(relation.id)}"
-              data-related="${escapeText(relation.related_artist_name)}"
-              onclick="deleteRelatedArtist(this)"
-            >削除</button>
           </span>
         `).join("")}
       </small>
@@ -2028,8 +2008,6 @@ const relatedArtistHtml = relatedArtistMap.size
     </div>
     </div>
 
-  ${relatedArtistHtml}
-
   ${tracklistHtml}
 
   <div class="record-price-info">
@@ -2059,6 +2037,8 @@ const relatedArtistHtml = relatedArtistMap.size
         ${r.discogsReleaseId ? "登録済み" : "未登録"}
       </span>
     </div>
+
+   ${relatedArtistHtml}
 
     ${
       r.discogsReleaseId

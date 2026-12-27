@@ -1946,9 +1946,7 @@ const relatedArtistHtml = relatedArtistMap.size
           <span style="display:inline-block; margin:2px 5px 2px 0;">
             <a
               href="#"
-              data-artist="${escapeText(relation.related_artist_name)}"
-              onclick="searchRelatedArtist(this); return false;"
-            >${escapeText(relation.related_artist_name)}</a>
+              <span>${escapeText(relation.related_artist_name)}</span>
             <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
 
             <button

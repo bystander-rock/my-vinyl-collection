@@ -2172,11 +2172,7 @@ async function renderFormRelatedArtists(){
 
     container.innerHTML = Array.from(relationMap.values()).map(relation => `
       <div style="margin:6px 0;">
-        <a
-          href="#"
-          data-artist="${escapeText(relation.related_artist_name)}"
-          onclick="searchRelatedArtist(this); return false;"
-        >${escapeText(relation.related_artist_name)}</a>
+                <span>${escapeText(relation.related_artist_name)}</span>
 
         <small style="color:#888;">
           （${escapeText(relation.relation_type)}）

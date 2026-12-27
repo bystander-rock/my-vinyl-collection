@@ -1961,9 +1961,7 @@ const relatedArtistHtml = relatedArtistMap.size
         関連アーティスト：
         ${Array.from(relatedArtistMap.values()).map(relation => `
           <span style="display:inline-block; margin:2px 5px 2px 0;">
-            <a
-              href="#"
-              <span>${escapeText(relation.related_artist_name)}</span>
+            <span>${escapeText(relation.related_artist_name)}</span>
             <span style="color:#888;">（${escapeText(relation.relation_type)}）</span>
 
             <button
@@ -2028,10 +2026,11 @@ const relatedArtistHtml = relatedArtistMap.size
       ${r.notes ? `<div class="record-notes">備考：${escapeText(r.notes)}</div>` : ""}
 
     </div>
-  </div>
+    </div>
 
-  
-${tracklistHtml}
+  ${relatedArtistHtml}
+
+  ${tracklistHtml}
 
   <div class="record-price-info">
     <div class="record-own-price">

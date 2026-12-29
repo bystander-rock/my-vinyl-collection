@@ -613,119 +613,6 @@ body.related-artist-modal-open{
   margin: 8px 0 8px;
 }
 
-/* フォーマット・ジャンル選択モーダル */
-#filterSelectModal {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1200;
-  background: rgba(0,0,0,.55);
-  align-items: center;
-  justify-content: center;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
-#filterSelectModal.open {
-  display: flex !important;
-}
-
-.filter-select-panel {
-  width: 100%;
-  max-width: 520px;
-  max-height: calc(100dvh - 24px);
-  display: flex;
-  flex-direction: column;
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  box-sizing: border-box;
-  overflow: hidden;
-}
-
-.filter-select-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-}
-
-.filter-select-header h3 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.filter-select-header button {
-  display: inline-block;
-  width: auto;
-  margin: 0;
-  padding: 5px 8px;
-  background: none;
-  border: 0;
-  color: #555;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.filter-select-options {
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
-
-.filter-select-option {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 13px 10px;
-  text-align: left;
-  background: #fff;
-  color: #222;
-  border: 0;
-  border-bottom: 1px solid #eee;
-  border-radius: 0;
-  font-size: 16px;
-}
-
-.filter-select-option.selected {
-  background: #f3f1ed;
-  font-weight: bold;
-}
-
-body.filter-select-open {
-  overflow: hidden;
-}
-
-/* カスタム選択ボタン */
-.custom-filter-trigger {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  .filter-area {
-    grid-template-columns: 1fr;
-  }
-
-  .filter-area select {
-    display: none;
-  }
-
-  .filter-area .custom-filter-trigger {
-    display: block;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 5px 0;
-    padding: 12px;
-    text-align: left;
-    background: #fff;
-    color: #222;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 16px;
-  }
-}
-
 .filter-area select {
   width: 100%;
   min-width: 0;
@@ -1194,8 +1081,6 @@ onchange="replaceImageOnly()"
     <option>others</option>
   </select>
 
-  <button type="button" id="formatFilterTrigger" class="custom-filter-trigger" onclick="openFilterSelectModal('formatFilter')">すべてのフォーマット</button>
-
   <select id="genreFilter" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="">すべてのジャンル</option>
     <option>2020's ROCK</option>
@@ -1230,8 +1115,6 @@ onchange="replaceImageOnly()"
     <option>50's J-ROCK/POPS</option>
   </select>
 
-  <button type="button" id="genreFilterTrigger" class="custom-filter-trigger" onclick="openFilterSelectModal('genreFilter')">すべてのジャンル</button>
-
   <select id="sortOrder" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="newest">新しい順</option>
     <option value="oldest">古い順</option>
@@ -1239,24 +1122,6 @@ onchange="replaceImageOnly()"
     <option value="priceLow">評価額が低い順</option>
   </select>
 
-</div>
-
-<!-- フォーマット・ジャンル選択モーダル -->
-<div id="filterSelectModal" style="display:none;">
-  <div class="filter-select-panel">
-    <div class="filter-select-header">
-      <h3 id="filterSelectTitle"></h3>
-      <button
-        type="button"
-        onclick="closeFilterSelectModal()"
-        aria-label="閉じる"
-      >× 閉じる</button>
-    </div>
-
-    <div id="filterSelectOptions"
-         class="filter-select-options">
-    </div>
-  </div>
 </div>
 
 <p id="resultCount" class="result-count"></p>
@@ -1408,79 +1273,6 @@ function saveFilterState(){
   );
 }
 
-// フォーマット・ジャンル選択モーダル
-function openFilterSelectModal(selectId){
-
-  const select = document.getElementById(selectId);
-  const modal = document.getElementById("filterSelectModal");
-  const title = document.getElementById("filterSelectTitle");
-  const optionsArea = document.getElementById("filterSelectOptions");
-
-  title.textContent =
-    selectId === "formatFilter"
-      ? "フォーマットを選択"
-      : "ジャンルを選択";
-
-  optionsArea.innerHTML = "";
-
-  Array.from(select.options).forEach(option => {
-
-    const button = document.createElement("button");
-
-    button.type = "button";
-    button.className = "filter-select-option";
-
-    if(option.value === select.value){
-      button.classList.add("selected");
-    }
-
-    button.textContent = option.textContent;
-
-    button.addEventListener("click", function(){
-
-      select.value = option.value;
-
-      select.dispatchEvent(
-        new Event("change", { bubbles: true })
-      );
-
-      updateFilterTriggerLabels();
-      closeFilterSelectModal();
-
-    });
-
-    optionsArea.appendChild(button);
-
-  });
-
-  modal.classList.add("open");
-  document.body.classList.add("filter-select-open");
-}
-
-
-// モーダルを閉じる
-function closeFilterSelectModal(){
-
-  document.getElementById("filterSelectModal").classList.remove("open");
-  document.body.classList.remove("filter-select-open");
-
-}
-
-
-// 選択ボタンの表示を更新
-function updateFilterTriggerLabels(){
-
-  const format = document.getElementById("formatFilter");
-  const genre = document.getElementById("genreFilter");
-
-  document.getElementById("formatFilterTrigger").textContent =
-    format.options[format.selectedIndex].textContent;
-
-  document.getElementById("genreFilterTrigger").textContent =
-    genre.options[genre.selectedIndex].textContent;
-
-}
-
 // アプリ起動時の履歴を初期設定
 function initializeAppHistory(){
 
@@ -1512,7 +1304,6 @@ function initializeAppHistory(){
   // 並び順を復元
   document.getElementById("sortOrder").value =
     sessionStorage.getItem("vinylSortOrder") || "newest";
-  updateFilterTriggerLabels();
 
   // ページ番号を復元
   currentPage = Number(

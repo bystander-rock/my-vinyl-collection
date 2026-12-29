@@ -3175,6 +3175,11 @@ function clearForm(){
  discogsCoverBlob=null;
  discogsTracklistData=[];
  discogsReleaseId="";
+
+const discogsResults = document.getElementById("discogsResults");
+if(discogsResults){
+  discogsResults.innerHTML = "";
+}
  
  document.getElementById("artist").value="";
  document.getElementById("album").value="";

@@ -969,24 +969,67 @@ body.related-artist-modal-open{
 
 <label>ジャケット画像</label>
 
+
 <div class="image-action-buttons">
 
-  <button type="button" class="image-action-button"
-    onclick="document.getElementById('coverImage').click()">
-    <span class="action-icon">▧</span>
-    <span>画像を選択</span>
+  <!-- 画像を選択 -->
+  <button
+    type="button"
+    class="image-action-button"
+    onclick="document.getElementById('coverImage').click()"
+    aria-label="画像を選択"
+    style="background:none; border:none; padding:4px; cursor:pointer;"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg"
+      width="19" height="19" viewBox="0 0 24 24"
+      fill="none" stroke="#888888" stroke-width="1.5"
+      stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+      <circle cx="8.5" cy="8.5" r="1.5"/>
+      <path d="m21 15-5-5L5 21"/>
+    </svg>
+    <span style="font-size:10px; color:#888888; line-height:1.2;">画像を選択</span>
   </button>
 
-  <button type="button" class="image-action-button"
-    onclick="document.getElementById('cameraImage').click()">
-    <span class="action-icon">◎</span>
-    <span>カメラ</span>
+  <!-- カメラ -->
+  <button
+    type="button"
+    class="image-action-button"
+    onclick="document.getElementById('cameraImage').click()"
+    aria-label="カメラ"
+    style="background:none; border:none; padding:4px; cursor:pointer;"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg"
+      width="19" height="19" viewBox="0 0 24 24"
+      fill="none" stroke="#888888" stroke-width="1.5"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4h-4l-2 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/>
+      <circle cx="12" cy="13" r="3"/>
+    </svg>
+    <span style="font-size:10px; color:#888888; line-height:1.2;">カメラ</span>
   </button>
 
-  <button type="button" class="image-action-button"
-    onclick="startBarcodeScanner()">
-    <span class="action-icon">▥</span>
-    <span>バーコード</span>
+  <!-- バーコード -->
+  <button
+    type="button"
+    class="image-action-button"
+    onclick="startBarcodeScanner()"
+    aria-label="バーコード"
+    style="background:none; border:none; padding:4px; cursor:pointer;"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg"
+      width="19" height="19" viewBox="0 0 24 24"
+      fill="none" stroke="#888888" stroke-width="1.5"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 5v14"/>
+      <path d="M6 5v14"/>
+      <path d="M9 5v14"/>
+      <path d="M13 5v14"/>
+      <path d="M15 5v14"/>
+      <path d="M18 5v14"/>
+      <path d="M21 5v14"/>
+    </svg>
+    <span style="font-size:10px; color:#888888; line-height:1.2;">バーコード</span>
   </button>
 
 </div>

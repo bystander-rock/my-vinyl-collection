@@ -853,7 +853,6 @@ body.related-artist-modal-open{
 
 <div style="display:flex; align-items:center; gap:8px; margin:5px 0;">
 
-  
 <input
   id="barcode"
   placeholder="バーコード（入力・カメラ読取）"
@@ -876,7 +875,7 @@ body.related-artist-modal-open{
     justify-content:center;
     background:none;
     border:1px solid #cccccc;
-    border-radius:50%;
+    border-radius:8px;
     cursor:pointer;
   "
 >
@@ -894,6 +893,29 @@ body.related-artist-modal-open{
   </svg>
 </button>
 
+</div>
+
+<div id="barcodeScanner" style="display:none; margin:6px 0 12px;">
+  <p style="margin:4px 0 8px; font-size:13px;">
+    バーコードをカメラに映してください。
+  </p>
+
+  <video
+    id="barcodeVideo"
+    style="display:block; width:100%; max-width:320px; height:160px; object-fit:cover; border-radius:8px;"
+    autoplay
+    muted
+    playsinline
+  ></video>
+
+  <button
+    type="button"
+    class="cancel"
+    onclick="stopBarcodeScanner()"
+    style="width:auto; padding:7px 18px; margin-top:8px; font-size:13px;"
+  >
+    キャンセル
+  </button>
 </div>
 
 <label>フォーマット</label>
@@ -1053,30 +1075,6 @@ body.related-artist-modal-open{
     <span style="font-size:10px; color:#888888; line-height:1.2;">カメラ</span>
   </button>
 
-</div>
-
-
-<div id="barcodeScanner" style="display:none; margin:6px 0 12px;">
-  <p style="margin:4px 0 8px; font-size:13px;">
-    バーコードをカメラに映してください。
-  </p>
-
-  <video
-    id="barcodeVideo"
-    style="display:block; width:100%; max-width:320px; height:160px; object-fit:cover; border-radius:8px;"
-    autoplay
-    muted
-    playsinline
-  ></video>
-
-  <button
-    type="button"
-    class="cancel"
-    onclick="stopBarcodeScanner()"
-    style="width:auto; padding:7px 18px; margin-top:8px; font-size:13px;"
-  >
-    キャンセル
-  </button>
 </div>
 
 <div id="discogsResults" style="margin:12px 0;"></div>

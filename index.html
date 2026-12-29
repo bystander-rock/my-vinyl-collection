@@ -865,24 +865,25 @@ body.related-artist-modal-open{
   style="display:none; margin-left:auto; flex:0 0 auto; width:auto; background:none; border:none; color:#555; font-size:14px; padding:5px 8px; line-height:1.4; cursor:pointer;"
 >× 閉じる</button>
 </div>
+
 <label>アーティスト名</label>
-<input id="artist" placeholder="アーティスト名">
+<input id="artist">
 
 <label>タイトル</label>
-<input id="album" placeholder="アルバム・タイトル">
+<input id="album">
 
 <label>レーベル</label>
-<input id="label" placeholder="レーベル">
+<input id="label">
 
 <label>品番</label>
-<input id="number" placeholder="品番">
+<input id="number">
 
 <label>バーコード</label>
 <div style="display:flex; align-items:center; gap:8px; margin:5px 0;">
 
 <input
   id="barcode"
-  placeholder="バーコード（入力・カメラ読取）"
+placeholder="手入力・カメラ読取"
   style="flex:1; min-width:0; margin:0;"
 >
 
@@ -1090,10 +1091,10 @@ body.related-artist-modal-open{
 </div>
 
 <label>国・地域</label>
-<input id="country" placeholder="国・地域（例：UK、US、日本）※任意">
+<input id="country" placeholder="例：UK、US、日本 ※任意">
 
 <label>プレス年</label>
-<input id="year" type="number" placeholder="プレス年 ※任意">
+<input id="year" type="number" placeholder="※任意">
 
 <label>盤質</label>
 <select id="condition">
@@ -1120,13 +1121,13 @@ body.related-artist-modal-open{
 <label>備考</label>
 <textarea
   id="notes"
-  placeholder="備考（UKオリジナル、USプレス、帯付き、ライナー欠けなど）"
+placeholder="UKオリジナル、帯付など"
   style="width:100%; box-sizing:border-box; resize:vertical;"
 ></textarea>
 <label>収録曲</label>
 <textarea
   id="tracklist"
-  placeholder="収録曲（1曲ずつ改行）"
+placeholder="1曲ずつ改行"
   style="width:100%; box-sizing:border-box; resize:vertical;"
 ></textarea>
 <label>評価額</label>

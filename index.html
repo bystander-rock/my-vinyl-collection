@@ -162,7 +162,7 @@ small{color:#666}
 /* 画像・バーコード操作ボタン */
 .image-action-buttons {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 8px 0 14px;
 }
@@ -850,7 +850,37 @@ body.related-artist-modal-open{
 <input id="album" placeholder="アルバム・タイトル">
 <input id="label" placeholder="レーベル">
 <input id="number" placeholder="品番">
-<input id="barcode" placeholder="バーコード番号（手動入力・カメラ読み取り）">
+
+<div style="display:flex; align-items:center; gap:8px; margin:5px 0;">
+
+  <input
+    id="barcode"
+    placeholder="バーコード番号（手動入力・カメラ読み取り）"
+    style="flex:1; min-width:0; margin:0;"
+  >
+
+  <button
+    type="button"
+    onclick="startBarcodeScanner()"
+    aria-label="バーコード読み取り"
+    title="バーコード読み取り"
+    style="width:auto; flex:0 0 auto; margin:0; padding:4px; background:none; border:none; cursor:pointer;"
+  >
+    <svg xmlns="http://www.w3.org/2000/svg"
+      width="19" height="19" viewBox="0 0 24 24"
+      fill="none" stroke="#888888" stroke-width="1.5"
+      stroke-linecap="round" stroke-linejoin="round">
+      <path d="M3 5v14"/>
+      <path d="M6 5v14"/>
+      <path d="M9 5v14"/>
+      <path d="M13 5v14"/>
+      <path d="M15 5v14"/>
+      <path d="M18 5v14"/>
+      <path d="M21 5v14"/>
+    </svg>
+  </button>
+
+</div>
 
 <label>フォーマット</label>
 <select id="format">
@@ -1007,29 +1037,6 @@ body.related-artist-modal-open{
       <circle cx="12" cy="13" r="3"/>
     </svg>
     <span style="font-size:10px; color:#888888; line-height:1.2;">カメラ</span>
-  </button>
-
-  <!-- バーコード -->
-  <button
-    type="button"
-    class="image-action-button"
-    onclick="startBarcodeScanner()"
-    aria-label="バーコード"
-    style="background:none; border:none; padding:4px; cursor:pointer;"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg"
-      width="19" height="19" viewBox="0 0 24 24"
-      fill="none" stroke="#888888" stroke-width="1.5"
-      stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 5v14"/>
-      <path d="M6 5v14"/>
-      <path d="M9 5v14"/>
-      <path d="M13 5v14"/>
-      <path d="M15 5v14"/>
-      <path d="M18 5v14"/>
-      <path d="M21 5v14"/>
-    </svg>
-    <span style="font-size:10px; color:#888888; line-height:1.2;">バーコード</span>
   </button>
 
 </div>

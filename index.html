@@ -162,9 +162,13 @@ small{color:#666}
 /* 画像・バーコード操作ボタン */
 .image-action-buttons {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 8px 0 14px;
+}
+
+.edit-modal .image-action-buttons {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .image-action-buttons .image-action-button {
@@ -1065,7 +1069,7 @@ body.related-artist-modal-open{
     onclick="removeImageOnly()"
     aria-label="画像を削除"
     title="画像を削除"
-    style="display:none; background:none; border:none; padding:4px; cursor:pointer;"
+    style="display:none; background:none; border:none; padding:4px; cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:6px;"
   >
     <svg xmlns="http://www.w3.org/2000/svg"
       width="19" height="19" viewBox="0 0 24 24"
@@ -3263,11 +3267,7 @@ renderFormRelatedArtists();
   
 const imageControls=document.getElementById("imageOnlyControls");
 
-imageControls.style.display="block";
-
-const removeImageButton=imageControls.querySelectorAll("button")[0];
-
-removeImageButton.style.display=records[i].coverId ? "inline-block" : "none";
+imageControls.style.display=records[i].coverId ? "flex" : "none";
 
   if(records[i].coverId && authToken){
   try{

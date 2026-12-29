@@ -853,32 +853,46 @@ body.related-artist-modal-open{
 
 <div style="display:flex; align-items:center; gap:8px; margin:5px 0;">
 
-  <input
-    id="barcode"
-    placeholder="バーコード番号（手動入力・カメラ読み取り）"
-    style="flex:1; min-width:0; margin:0;"
-  >
+  
+<input
+  id="barcode"
+  placeholder="バーコード番号（手動入力・カメラ読み取り）"
+  style="flex:1; min-width:0; margin:0;"
+>
 
-  <button
-    type="button"
-    onclick="startBarcodeScanner()"
-    aria-label="バーコード読み取り"
-    title="バーコード読み取り"
-    style="width:auto; flex:0 0 auto; margin:0; padding:4px; background:none; border:none; cursor:pointer;"
-  >
-    <svg xmlns="http://www.w3.org/2000/svg"
-      width="19" height="19" viewBox="0 0 24 24"
-      fill="none" stroke="#888888" stroke-width="1.5"
-      stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 5v14"/>
-      <path d="M6 5v14"/>
-      <path d="M9 5v14"/>
-      <path d="M13 5v14"/>
-      <path d="M15 5v14"/>
-      <path d="M18 5v14"/>
-      <path d="M21 5v14"/>
-    </svg>
-  </button>
+<button
+  type="button"
+  onclick="startBarcodeScanner()"
+  aria-label="バーコード読み取り"
+  title="バーコード読み取り"
+  style="
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+    margin:0;
+    padding:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:none;
+    border:1px solid #cccccc;
+    border-radius:50%;
+    cursor:pointer;
+  "
+>
+  <svg xmlns="http://www.w3.org/2000/svg"
+    width="22" height="22" viewBox="0 0 24 24"
+    fill="none" stroke="#888888" stroke-width="1.5"
+    stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 5v14"/>
+    <path d="M6 5v14"/>
+    <path d="M9 5v14"/>
+    <path d="M13 5v14"/>
+    <path d="M15 5v14"/>
+    <path d="M18 5v14"/>
+    <path d="M21 5v14"/>
+  </svg>
+</button>
 
 </div>
 
@@ -1041,12 +1055,15 @@ body.related-artist-modal-open{
 
 </div>
 
-<div id="barcodeScanner" style="display:none; margin:12px 0;">
-  <p>バーコードをカメラに映してください。</p>
+
+<div id="barcodeScanner" style="display:none; margin:6px 0 12px;">
+  <p style="margin:4px 0 8px; font-size:13px;">
+    バーコードをカメラに映してください。
+  </p>
 
   <video
     id="barcodeVideo"
-    style="width:100%; max-width:400px; border-radius:8px;"
+    style="display:block; width:100%; max-width:320px; height:160px; object-fit:cover; border-radius:8px;"
     autoplay
     muted
     playsinline
@@ -1056,8 +1073,9 @@ body.related-artist-modal-open{
     type="button"
     class="cancel"
     onclick="stopBarcodeScanner()"
+    style="width:auto; padding:7px 18px; margin-top:8px; font-size:13px;"
   >
-    読み取りを終了する
+    キャンセル
   </button>
 </div>
 

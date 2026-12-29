@@ -1022,6 +1022,26 @@ body.related-artist-modal-open{
 
 <label>ジャケット画像</label>
 
+<input
+  id="coverImage"
+  type="file"
+  accept="image/*"
+  style="display:none;"
+>
+
+<input
+  id="cameraImage"
+  type="file"
+  accept="image/*"
+  capture="environment"
+  style="display:none;"
+>
+
+<img
+  id="jacketPreview"
+  style="display:none; max-width:180px; margin:10px 0; border-radius:6px;"
+>
+
 <div class="image-action-buttons">
 
   <!-- 画像を選択 -->
@@ -1085,26 +1105,6 @@ body.related-artist-modal-open{
   </button>
 
 </div>
-
-<input
-  id="coverImage"
-  type="file"
-  accept="image/*"
-  style="display:none;"
->
-
-<input
-  id="cameraImage"
-  type="file"
-  accept="image/*"
-  capture="environment"
-  style="display:none;"
->
-
-<img
-  id="jacketPreview"
-  style="display:none; max-width:180px; margin:10px 0; border-radius:6px;"
->
 
 <label>フォーマット</label>
 <select id="format">

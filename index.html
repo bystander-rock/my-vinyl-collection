@@ -750,6 +750,27 @@ body.related-artist-modal-open{
   appearance: textfield;
 }
 
+/* Discogsボタンと編集・削除を横並びにする */
+.record-action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 10px;
+}
+
+.record-action-row > button {
+  width: 50%;
+  max-width: 50%;
+  margin: 0;
+}
+
+.record-action-row .actions {
+  width: auto !important;
+  margin-top: 0 !important;
+  flex: 0 0 auto;
+}
+
 </style>
 </head>
 <body>
@@ -2217,6 +2238,8 @@ const relatedArtistHtml = relatedArtistMap.size
         : ""
     }
 
+<div class="record-action-row">
+
     ${
       r.discogsReleaseId
         ? `<button
@@ -2313,6 +2336,7 @@ const relatedArtistHtml = relatedArtistMap.size
         <span style="font-size:10px; color:#888888; line-height:1.2;">削除</span>
       </button>
 
+    </div>
     </div>
   </div>
   `;

@@ -2504,13 +2504,33 @@ function searchArtistPart(recordIndex,artistIndex){
 }
 
 function searchRelatedArtist(element){
+
   const artist = element.dataset.artist;
 
   if(!artist) return;
 
+  // 検索キーワードを関連アーティスト名に変更
   document.getElementById("searchInput").value = artist;
+
+  // 検索対象をアーティスト名に戻す
+  document.getElementById("searchType").value = "artist";
+
+  // フォーマット・ジャンル・並び順を初期化
+  document.getElementById("formatFilter").value = "";
+  document.getElementById("genreFilter").value = "";
+  document.getElementById("sortOrder").value = "newest";
+
+  // 1ページ目に戻す
+  currentPage = 1;
+
+  // コレクション画面に設定
   currentSection = "collection";
+  sessionStorage.setItem("vinylCurrentSection", "collection");
+
+  // リセット後の検索条件を保存
   saveAppHistory();
+
+  // 一覧を更新
   render();
 }
 

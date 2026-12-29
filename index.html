@@ -865,11 +865,19 @@ body.related-artist-modal-open{
   style="display:none; margin-left:auto; flex:0 0 auto; width:auto; background:none; border:none; color:#555; font-size:14px; padding:5px 8px; line-height:1.4; cursor:pointer;"
 >× 閉じる</button>
 </div>
+<label>アーティスト名</label>
 <input id="artist" placeholder="アーティスト名">
+
+<label>タイトル</label>
 <input id="album" placeholder="アルバム・タイトル">
+
+<label>レーベル</label>
 <input id="label" placeholder="レーベル">
+
+<label>品番</label>
 <input id="number" placeholder="品番">
 
+<label>バーコード</label>
 <div style="display:flex; align-items:center; gap:8px; margin:5px 0;">
 
 <input
@@ -1081,7 +1089,10 @@ body.related-artist-modal-open{
 
 </div>
 
+<label>国・地域</label>
 <input id="country" placeholder="国・地域（例：UK、US、日本）※任意">
+
+<label>プレス年</label>
 <input id="year" type="number" placeholder="プレス年 ※任意">
 
 <label>盤質</label>
@@ -1106,6 +1117,7 @@ body.related-artist-modal-open{
 <option>G</option>
 </select>
 
+<label>備考</label>
 <textarea
   id="notes"
   placeholder="備考（UKオリジナル、USプレス、帯付き、ライナー欠けなど）"
@@ -1117,14 +1129,15 @@ body.related-artist-modal-open{
   placeholder="収録曲（1曲ずつ改行）"
   style="width:100%; box-sizing:border-box; resize:vertical;"
 ></textarea>
+<label>評価額</label>
 <input id="price" type="number" placeholder="現在の評価額（円）">
 
 <!-- 関連アーティスト -->
 <div id="formRelatedArtists" style="margin:16px 0;">
 
-  <label style="display:block; font-weight:bold; margin-bottom:8px;">
-    関連アーティスト
-  </label>
+  <label style="display:block; margin-bottom:8px;">
+  関連アーティスト
+</label>
 
   <div id="formRelatedArtistList">
     <small>アーティスト名を入力すると関連アーティストが表示されます。</small>

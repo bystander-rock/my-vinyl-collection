@@ -1460,6 +1460,7 @@ function saveAppHistory(){
     format: format,
     genre: genre,
     sort: sort
+  discogs: document.getElementById("discogsFilter").value
   }, "");
 }
 
@@ -1575,6 +1576,10 @@ document.getElementById("genreFilter").value =
 // 並び順を復元
 document.getElementById("sortOrder").value =
   event.state.sort || "newest";
+
+// Discogs連携状態を復元
+document.getElementById("discogsFilter").value =
+  event.state.discogs || "";
 
 // ページ番号を復元
 currentPage = Number(event.state.page) || 1;

@@ -1345,11 +1345,21 @@ let currentPage = 1;
 
 function showSection(section, addHistory=true){
 
-    // 同じ画面を再選択した場合は何もしない
-  if(addHistory && section === currentSection){
-    return;
-  }
-
+  // 初期状態のコレクション画面なら再描画しない
+if(
+  addHistory &&
+  section === currentSection &&
+  section === "collection" &&
+  document.getElementById("searchInput").value === "" &&
+  document.getElementById("formatFilter").value === "" &&
+  document.getElementById("genreFilter").value === "" &&
+  document.getElementById("discogsFilter").value === "" &&
+  document.getElementById("sortOrder").value === "newest" &&
+  document.getElementById("searchType").value === "artist" &&
+  currentPage === 1
+){
+  return;
+}
   // コレクションに戻ったときは検索を解除
   // ただしブラウザの戻る・進む操作では解除しない
   if(section === "collection" && addHistory){

@@ -1365,6 +1365,10 @@ document.getElementById("formatFilter").value = "";
 document.getElementById("genreFilter").value = "";
 document.getElementById("sortOrder").value = "newest";
 
+  // Discogs連携状態も初期設定に戻す
+document.getElementById("discogsFilter").value = "";
+sessionStorage.setItem("vinylDiscogsFilter", "");
+
 }
 
 // 新規登録画面を開くときは編集状態をリセット

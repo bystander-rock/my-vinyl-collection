@@ -4422,6 +4422,15 @@ if(document.readyState === "loading"){
   restoreLogin();
 }
 
+// 数値入力欄のマウスホイールによる値の変更を防止
+["year", "price"].forEach(id => {
+  const input = document.getElementById(id);
+
+  input.addEventListener("wheel", function(){
+    this.blur();
+  });
+});
+
 </script>
 
 <button

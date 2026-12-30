@@ -4426,9 +4426,9 @@ if(document.readyState === "loading"){
 ["year", "price"].forEach(id => {
   const input = document.getElementById(id);
 
-  input.addEventListener("wheel", function(){
-    this.blur();
-  });
+  input.addEventListener("wheel", function(event){
+    event.preventDefault();
+  }, { passive: false });
 });
 
 </script>

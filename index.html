@@ -641,10 +641,10 @@ body.related-artist-modal-open{
 }
 
 
-/* フォーマット・ジャンル・並び順 */
+/* フォーマット・ジャンル・Discogs連携・並び順 */
 .filter-area {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 8px 0 8px;
 }
@@ -655,20 +655,12 @@ body.related-artist-modal-open{
   box-sizing: border-box;
 }
 
-/* 検索結果件数 */
-.result-count {
-  margin: 0 0 16px;
-  font-size: 13px;
-  color: #666;
-}
-
 /* スマホ版 */
 @media (max-width: 600px) {
   .filter-area {
     grid-template-columns: 1fr;
   }
 }
-
 /* ジャンル選択 */
 .genre-options {
   display: flex;
@@ -1314,17 +1306,19 @@ placeholder="1曲ずつ改行"
     <option>50's J-ROCK/POPS</option>
   </select>
 
+    <!-- Discogs連携状態 -->
+  <select id="discogsFilter" onchange="currentPage=1; render()">
+    <option value="">すべてのレコード</option>
+    <option value="linked">Discogs連携済み</option>
+    <option value="unlinked">Discogs未連携</option>
+  </select>
+
+  <!-- 並び順 -->
   <select id="sortOrder" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="newest">新しい順</option>
     <option value="oldest">古い順</option>
     <option value="priceHigh">評価額が高い順</option>
     <option value="priceLow">評価額が低い順</option>
-  </select>
-
-  <select id="discogsFilter">
-    <option value="">すべてのレコード</option>
-    <option value="linked">Discogs連携済み</option>
-    <option value="unlinked">Discogs未連携</option>
   </select>
 
 </div>
@@ -1930,6 +1924,7 @@ const searchType=document.getElementById("searchType").value;
 const formatFilter=document.getElementById("formatFilter").value;
 const genreFilter=document.getElementById("genreFilter").value;
 const sortOrder=document.getElementById("sortOrder").value;
+const discogsFilter=document.getElementById("discogsFilter").value;
 
 const filteredRecords=records
   .map((r,i)=>({r,i}))
@@ -1964,9 +1959,16 @@ const filteredRecords=records
     (Array.isArray(r.genres) &&
      r.genres.includes(genreFilter));
 
-   return (basicMatch||trackArtistMatch) &&
+     // Discogs連携状態の一致
+   const discogsMatch =
+    !discogsFilter ||
+    (discogsFilter === "linked" && !!r.discogsReleaseId) ||
+    (discogsFilter === "unlinked" && !r.discogsReleaseId);
+
+      return (basicMatch||trackArtistMatch) &&
      formatMatch &&
-     genreMatch;
+     genreMatch &&
+     discogsMatch;
   });
 
 // 並び替え

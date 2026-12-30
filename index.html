@@ -1400,8 +1400,14 @@ if(section === "form"){
   document.getElementById("backupSection").style.display =
     section === "backup" ? "block" : "none";
 
-  // コレクション画面を更新
+    // コレクション画面を更新
   if(section === "collection"){
+    // 前の検索結果を一旦消す
+    document.getElementById("records").innerHTML = "";
+    document.getElementById("resultCount").textContent = "";
+    document.getElementById("pagination").innerHTML = "";
+
+    // 新しい条件で一覧を表示
     render();
   }
 

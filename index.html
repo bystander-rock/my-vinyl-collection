@@ -1345,6 +1345,11 @@ let currentPage = 1;
 
 function showSection(section, addHistory=true){
 
+    // 同じ画面を再選択した場合は何もしない
+  if(addHistory && section === currentSection){
+    return;
+  }
+
   // コレクションに戻ったときは検索を解除
   // ただしブラウザの戻る・進む操作では解除しない
   if(section === "collection" && addHistory){
@@ -1401,15 +1406,16 @@ if(section === "form"){
     section === "backup" ? "block" : "none";
 
     // コレクション画面を更新
-  if(section === "collection"){
-    // 前の検索結果を一旦消す
-    document.getElementById("records").innerHTML = "";
-    document.getElementById("resultCount").textContent = "";
-    document.getElementById("pagination").innerHTML = "";
+if(section === "collection"){
 
-    // 新しい条件で一覧を表示
-    render();
-  }
+  // 前の検索結果を一旦消す
+  document.getElementById("records").innerHTML = "";
+  document.getElementById("resultCount").textContent = "";
+  document.getElementById("pagination").innerHTML = "";
+
+  // 新しい条件で一覧を表示
+  render();
+}
 
   // スマホ用メニューを閉じる
 const menu = document.getElementById("appMenu");

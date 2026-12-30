@@ -1307,7 +1307,7 @@ placeholder="1曲ずつ改行"
   </select>
 
     <!-- Discogs連携状態 -->
-  <select id="discogsFilter" onchange="currentPage=1; render()">
+  <select id="discogsFilter" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
     <option value="">すべてのレコード</option>
     <option value="linked">Discogs連携済み</option>
     <option value="unlinked">Discogs未連携</option>
@@ -1470,6 +1470,11 @@ function saveFilterState(){
     "vinylSortOrder",
     document.getElementById("sortOrder").value
   );
+
+    sessionStorage.setItem(
+    "vinylDiscogsFilter",
+    document.getElementById("discogsFilter").value
+  );
 }
 
 // アプリ起動時の履歴を初期設定
@@ -1504,6 +1509,10 @@ function initializeAppHistory(){
   document.getElementById("sortOrder").value =
     sessionStorage.getItem("vinylSortOrder") || "newest";
 
+  // Discogs連携状態を復元
+  document.getElementById("discogsFilter").value =
+    sessionStorage.getItem("vinylDiscogsFilter") || "";
+
   // ページ番号を復元
   currentPage = Number(
     sessionStorage.getItem("vinylCurrentPage")
@@ -1517,7 +1526,8 @@ function initializeAppHistory(){
     page: currentPage,
     format: document.getElementById("formatFilter").value,
     genre: document.getElementById("genreFilter").value,
-    sort: document.getElementById("sortOrder").value
+    sort: document.getElementById("sortOrder").value,
+    discogs: document.getElementById("discogsFilter").value
   }, "");
 }
 

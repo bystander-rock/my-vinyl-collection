@@ -3621,6 +3621,13 @@ croppedCoverBlob=null;
    throw new Error(result.message||"画像を削除できませんでした。");
   }
 
+// ジャケット画像のキャッシュをクリア
+for(const objectUrl of coverImageCache.values()){
+ URL.revokeObjectURL(objectUrl);
+}
+
+coverImageCache.clear();
+   
   await loadRecordsFromServer();
 
     await editRecord(editingIndex);

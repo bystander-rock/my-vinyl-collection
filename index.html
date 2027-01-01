@@ -3504,6 +3504,14 @@ if(coverFile){
 
     await render();
 
+  // 新規登録完了後はページ上部へ戻す
+if(!wasEditing){
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+  
   alert(result.message||"レコードを保存しました。");
 
  }catch(e){

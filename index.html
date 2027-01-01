@@ -3496,12 +3496,21 @@ if(coverFile){
 
     await render();
 
-    if(wasEditing){
+      if(wasEditing){
+
     closeEditModal();
     history.back();
-  }
 
-  alert(result.message||"レコードを保存しました。");
+    // 画面遷移が完了してからアラートを表示
+    setTimeout(()=>{
+      alert(result.message||"レコードを保存しました。");
+    },300);
+
+  }else{
+
+    alert(result.message||"レコードを保存しました。");
+
+  }
 
  }catch(e){
   console.error("レコード保存エラー:",e);

@@ -1424,6 +1424,12 @@ if(
   document.getElementById("searchType").value === "artist" &&
   currentPage === 1
 ){
+
+  // スマホ用メニューを閉じる
+  const menu = document.getElementById("appMenu");
+  menu.classList.remove("open");
+  menu.style.display = "none";
+
   return;
 }
   // コレクションに戻ったときは検索を解除

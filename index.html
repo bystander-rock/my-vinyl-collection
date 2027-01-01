@@ -1077,6 +1077,72 @@ placeholder="手入力・カメラ読取"
 
 </div>
 
+<!-- 画像切り抜き画面 -->
+<div id="cropModal" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  background:rgba(0,0,0,0.9);
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+
+  <div style="
+    width:100%;
+    max-width:420px;
+    text-align:center;
+    color:white;
+  ">
+
+    <h3 style="margin:0 0 16px;">画像を正方形に切り抜く</h3>
+
+    <div id="cropArea" style="
+      width:100%;
+      aspect-ratio:1 / 1;
+      overflow:hidden;
+      position:relative;
+      background:#222;
+      touch-action:none;
+    ">
+      <canvas id="cropCanvas" style="
+        width:100%;
+        height:100%;
+        display:block;
+      "></canvas>
+    </div>
+
+    <div style="margin:18px 0;">
+      <label for="cropZoom">拡大・縮小</label>
+      <input
+        id="cropZoom"
+        type="range"
+        min="1"
+        max="3"
+        step="0.01"
+        value="1"
+        style="width:100%;"
+      >
+    </div>
+
+    <div style="
+      display:flex;
+      justify-content:center;
+      gap:20px;
+    ">
+      <button type="button" id="cropCancelButton">
+        キャンセル
+      </button>
+
+      <button type="button" id="cropConfirmButton">
+        決定
+      </button>
+    </div>
+
+  </div>
+</div>
+
 <div id="discogsResults" style="margin:12px 0;"></div>
 
 <label>フォーマット</label>
@@ -3261,6 +3327,7 @@ document.querySelectorAll('input[name="genre"]').forEach(input=>{
  document.getElementById("tracklist").value="";
   document.getElementById("price").value="";
  document.getElementById("coverImage").value="";
+croppedCoverBlob=null;
  document.getElementById("jacketPreview").src="";
  document.getElementById("jacketPreview").style.display="none";
 document.getElementById("imageOnlyControls").style.display="none";
@@ -3296,7 +3363,7 @@ async function addRecord(){
   document.getElementById("coverImage").files[0] ||
   document.getElementById("cameraImage").files[0];
 
- const coverFile=file||discogsCoverBlob;
+const coverFile=croppedCoverBlob || file || discogsCoverBlob;
 
  try{
   if(!authToken){
@@ -3346,6 +3413,7 @@ async function addRecord(){
   editingIndex=null;
   discogsCoverBlob=null;
   discogsTracklistData=[];
+  croppedCoverBlob=null;
 
   clearForm();
 
@@ -3386,8 +3454,9 @@ async function editRecord(i){
  }
 
  discogsCoverBlob=null;
- editingIndex=i;
- fillForm(records[i]);
+croppedCoverBlob=null;
+editingIndex=i;
+fillForm(records[i]);
 
 document.getElementById("formTitle").textContent="レコードを編集";
 document.getElementById("closeEditButton").style.display="block";
@@ -3442,6 +3511,9 @@ document.getElementById("cancelButton").style.display="block";
 }
 
 async function removeImageOnly(){
+
+croppedCoverBlob=null;
+
  if(editingIndex===null){
   alert("先にレコードを編集してください。");
   return;
@@ -3870,30 +3942,240 @@ async function validateBackup(){
   }
 }
 
+let croppedCoverBlob = null;
+
 function handleImageChange(input){
+
  const file=input.files[0];
- const preview=document.getElementById("jacketPreview");
 
  if(!file){
-  preview.style.display="none";
-  preview.src="";
   return;
  }
 
  if(!file.type.startsWith("image/")){
   alert("画像ファイルを選択してください。");
   input.value="";
-  preview.style.display="none";
   return;
  }
 
  const reader=new FileReader();
+
  reader.onload=function(e){
-  preview.src=e.target.result;
-  preview.style.display="block";
+
+  const image=new Image();
+
+  image.onload=function(){
+
+   openCropModal(image);
+
+  };
+
+  image.src=e.target.result;
+
  };
+
  reader.readAsDataURL(file);
 }
+
+// 画像切り抜き用の状態
+let cropImage = null;
+let cropScale = 1;
+let cropX = 0;
+let cropY = 0;
+let cropDragging = false;
+let cropStartX = 0;
+let cropStartY = 0;
+let cropStartOffsetX = 0;
+let cropStartOffsetY = 0;
+
+
+// 切り抜き画面を開く
+function openCropModal(image){
+
+ cropImage = image;
+ cropScale = 1;
+
+ const canvas = document.getElementById("cropCanvas");
+
+ canvas.width = 600;
+ canvas.height = 600;
+
+ const baseScale = Math.max(
+  600 / image.width,
+  600 / image.height
+ );
+
+ cropX = (600 - image.width * baseScale) / 2;
+ cropY = (600 - image.height * baseScale) / 2;
+
+ document.getElementById("cropZoom").value = 1;
+
+ drawCropImage();
+
+ document.getElementById("cropModal").style.display = "flex";
+}
+
+
+// 切り抜き画像を描画
+function drawCropImage(){
+
+ if(!cropImage) return;
+
+ const canvas = document.getElementById("cropCanvas");
+ const ctx = canvas.getContext("2d");
+
+ const baseScale = Math.max(
+  canvas.width / cropImage.width,
+  canvas.height / cropImage.height
+ );
+
+ const scale = baseScale * cropScale;
+
+ ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+ ctx.drawImage(
+  cropImage,
+  cropX,
+  cropY,
+  cropImage.width * scale,
+  cropImage.height * scale
+ );
+}
+
+
+// 拡大・縮小
+document.getElementById("cropZoom").addEventListener("input", function(){
+
+ const canvas = document.getElementById("cropCanvas");
+
+ const oldScale = cropScale;
+ const newScale = Number(this.value);
+
+ const centerX = canvas.width / 2;
+ const centerY = canvas.height / 2;
+
+ cropX = centerX - (centerX - cropX) * (newScale / oldScale);
+ cropY = centerY - (centerY - cropY) * (newScale / oldScale);
+
+ cropScale = newScale;
+
+
+ // 画像が切り抜き枠からはみ出さないように制限
+ const baseScale = Math.max(
+  canvas.width / cropImage.width,
+  canvas.height / cropImage.height
+ );
+
+ const drawWidth = cropImage.width * baseScale * cropScale;
+ const drawHeight = cropImage.height * baseScale * cropScale;
+
+ cropX = Math.min(0, Math.max(canvas.width - drawWidth, cropX));
+ cropY = Math.min(0, Math.max(canvas.height - drawHeight, cropY));
+
+ drawCropImage();
+
+});
+
+
+// 画像をドラッグして移動
+const cropCanvas = document.getElementById("cropCanvas");
+
+cropCanvas.addEventListener("pointerdown", function(event){
+
+ cropDragging = true;
+
+ cropStartX = event.clientX;
+ cropStartY = event.clientY;
+
+ cropStartOffsetX = cropX;
+ cropStartOffsetY = cropY;
+
+ cropCanvas.setPointerCapture(event.pointerId);
+
+});
+
+cropCanvas.addEventListener("pointermove", function(event){
+
+ if(!cropDragging) return;
+
+ const rect = cropCanvas.getBoundingClientRect();
+
+ const scaleX = cropCanvas.width / rect.width;
+ const scaleY = cropCanvas.height / rect.height;
+
+ cropX = cropStartOffsetX +
+  (event.clientX - cropStartX) * scaleX;
+
+ cropY = cropStartOffsetY +
+  (event.clientY - cropStartY) * scaleY;
+
+
+ // 画像が切り抜き枠からはみ出さないように制限
+ const baseScale = Math.max(
+  cropCanvas.width / cropImage.width,
+  cropCanvas.height / cropImage.height
+ );
+
+ const drawWidth = cropImage.width * baseScale * cropScale;
+ const drawHeight = cropImage.height * baseScale * cropScale;
+
+ cropX = Math.min(0, Math.max(cropCanvas.width - drawWidth, cropX));
+ cropY = Math.min(0, Math.max(cropCanvas.height - drawHeight, cropY));
+
+ drawCropImage();
+
+});
+
+cropCanvas.addEventListener("pointerup", function(){
+ cropDragging = false;
+});
+
+cropCanvas.addEventListener("pointercancel", function(){
+ cropDragging = false;
+});
+
+
+// 切り抜きをキャンセル
+document.getElementById("cropCancelButton").addEventListener("click", function(){
+
+ document.getElementById("cropModal").style.display = "none";
+
+  document.getElementById("coverImage").value="";
+ document.getElementById("cameraImage").value="";
+  
+  cropImage = null;
+
+});
+
+
+// 切り抜きを決定
+document.getElementById("cropConfirmButton").addEventListener("click", function(){
+
+ const canvas = document.getElementById("cropCanvas");
+
+ canvas.toBlob(function(blob){
+
+  if(!blob){
+   alert("画像を切り抜けませんでした。");
+   return;
+  }
+
+  croppedCoverBlob = blob;
+
+  const preview = document.getElementById("jacketPreview");
+
+  preview.src = canvas.toDataURL("image/jpeg", 0.92);
+  preview.style.display = "block";
+
+  document.getElementById("imageOnlyControls").style.display = "flex";
+
+  document.getElementById("cropModal").style.display = "none";
+
+  cropImage = null;
+
+ }, "image/jpeg", 0.92);
+
+});
 
 document.getElementById("coverImage").addEventListener("change",function(){
  handleImageChange(this);

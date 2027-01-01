@@ -4181,7 +4181,11 @@ document.getElementById("coverImage").addEventListener("change",function(){
 
 document.getElementById("cameraImage").addEventListener("change",function(){
 
- console.log("カメラ画像のchangeイベント発生");
+ alert(
+  "カメラ画像の読み込みイベントが発生しました。\n" +
+  "ファイル数：" + this.files.length
+ );
+
  console.log("選択ファイル:", this.files[0]);
 
  handleImageChange(this);

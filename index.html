@@ -3499,7 +3499,8 @@ if(coverFile){
   document.getElementById("jacketPreview").src="";
   document.getElementById("formTitle").textContent="レコードを登録";
   document.getElementById("saveButton").textContent="登録する";
-  document.getElementById("cancelButton").style.display="none";
+  document.getElementById("cancelButton").style.display =
+  wasEditing ? "none" : "block";
 
     await render();
 

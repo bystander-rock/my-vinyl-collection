@@ -3479,11 +3479,18 @@ if(coverFile){
 
   await loadRecordsFromServer();
 
-  editingIndex=null;
+    editingIndex=null;
   discogsCoverBlob=null;
   discogsTracklistData=[];
   croppedCoverBlob=null;
 
+  // 編集画面を先に閉じる
+  if(wasEditing){
+    closeEditModal();
+    history.back();
+  }
+
+  // フォームを初期化
   clearForm();
 
   document.getElementById("coverImage").value="";
@@ -3496,21 +3503,7 @@ if(coverFile){
 
     await render();
 
-      if(wasEditing){
-
-    closeEditModal();
-    history.back();
-
-    // 画面遷移が完了してからアラートを表示
-    setTimeout(()=>{
-      alert(result.message||"レコードを保存しました。");
-    },300);
-
-  }else{
-
-    alert(result.message||"レコードを保存しました。");
-
-  }
+  alert(result.message||"レコードを保存しました。");
 
  }catch(e){
   console.error("レコード保存エラー:",e);

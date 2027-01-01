@@ -3350,6 +3350,64 @@ document.getElementById("tracklist").addEventListener("input",()=>{
 });
 
 
+// 画像をWebP形式に変換
+function convertToWebP(blob){
+
+ return new Promise((resolve,reject)=>{
+
+  const image = new Image();
+  const url = URL.createObjectURL(blob);
+
+  image.onload = function(){
+
+   const canvas = document.createElement("canvas");
+
+   const maxSize = 1600;
+
+   const scale = Math.min(
+    1,
+    maxSize / Math.max(image.width,image.height)
+   );
+
+   canvas.width = Math.round(image.width * scale);
+   canvas.height = Math.round(image.height * scale);
+
+   const ctx = canvas.getContext("2d");
+
+   ctx.drawImage(
+    image,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+   );
+
+   URL.revokeObjectURL(url);
+
+   canvas.toBlob(function(webpBlob){
+
+    if(!webpBlob){
+     reject(new Error("WebP画像に変換できませんでした。"));
+     return;
+    }
+
+    resolve(webpBlob);
+
+   },"image/webp",0.92);
+
+  };
+
+  image.onerror = function(){
+   URL.revokeObjectURL(url);
+   reject(new Error("画像を読み込めませんでした。"));
+  };
+
+  image.src = url;
+
+ });
+
+}
+
 async function addRecord(){
  const data=getFormData();
  const wasEditing = editingIndex !== null;
@@ -3363,7 +3421,12 @@ async function addRecord(){
   document.getElementById("coverImage").files[0] ||
   document.getElementById("cameraImage").files[0];
 
-const coverFile=croppedCoverBlob || file || discogsCoverBlob;
+let coverFile=croppedCoverBlob || file || discogsCoverBlob;
+
+// 画像がある場合はWebPに変換
+if(coverFile){
+ coverFile=await convertToWebP(coverFile);
+}
 
  try{
   if(!authToken){

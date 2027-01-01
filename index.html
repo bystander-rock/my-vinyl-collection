@@ -3388,8 +3388,8 @@ const coverFile=croppedCoverBlob || file || discogsCoverBlob;
   formData.append("record",JSON.stringify(data));
 
   if(coverFile){
-   formData.append("image",coverFile,"cover.jpg");
-  }
+  formData.append("image",coverFile,"cover.webp");
+}
 
   const response=await fetch(
    "https://cultflowers.net/discogs-api/vinyl-save.php",
@@ -3997,8 +3997,8 @@ function openCropModal(image){
 
  const canvas = document.getElementById("cropCanvas");
 
- canvas.width = 600;
- canvas.height = 600;
+ canvas.width = 1600;
+canvas.height = 1600;
 
  const baseScale = Math.max(
   600 / image.width,
@@ -4162,16 +4162,16 @@ document.getElementById("cropConfirmButton").addEventListener("click", function(
 
   croppedCoverBlob = blob;
 
-  const preview = document.getElementById("jacketPreview");
+const preview = document.getElementById("jacketPreview");
 
-  preview.src = canvas.toDataURL("image/jpeg", 0.92);
-  preview.style.display = "block";
+preview.src = URL.createObjectURL(blob);
+preview.style.display = "block";
 
   document.getElementById("cropModal").style.display = "none";
 
   cropImage = null;
 
- }, "image/jpeg", 0.92);
+ }, "image/webp", 0.92);
 
 });
 

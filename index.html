@@ -4167,8 +4167,6 @@ document.getElementById("cropConfirmButton").addEventListener("click", function(
   preview.src = canvas.toDataURL("image/jpeg", 0.92);
   preview.style.display = "block";
 
-  document.getElementById("imageOnlyControls").style.display = "flex";
-
   document.getElementById("cropModal").style.display = "none";
 
   cropImage = null;
@@ -4182,7 +4180,12 @@ document.getElementById("coverImage").addEventListener("change",function(){
 });
 
 document.getElementById("cameraImage").addEventListener("change",function(){
+
+ console.log("カメラ画像のchangeイベント発生");
+ console.log("選択ファイル:", this.files[0]);
+
  handleImageChange(this);
+
 });
 
 

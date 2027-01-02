@@ -2534,7 +2534,7 @@ let paginationHtml = "";
 
 if(totalPages > 1){
 
-    // 上段：前へ・次へ
+  // 上段：前へ・現在ページ・次へ
   paginationHtml += `
     <div style="
       display:flex;
@@ -2548,20 +2548,19 @@ if(totalPages > 1){
         ${currentPage === 1 ? "disabled" : ""}
       >前へ</button>
 
+      <span style="
+        font-size:12px;
+        color:#888;
+        font-weight:bold;
+      ">
+        ${currentPage} / ${totalPages} ページ
+      </span>
+
       <button
         onclick="changePage(${currentPage + 1})"
         ${currentPage === totalPages ? "disabled" : ""}
       >次へ</button>
 
-    </div>
-
-    <div style="
-      text-align:center;
-      font-size:12px;
-      margin-top:5px;
-      color:#888;
-    ">
-      ${currentPage} / ${totalPages} ページ
     </div>
   `;
 

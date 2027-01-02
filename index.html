@@ -203,125 +203,66 @@ small{color:#666}
   padding:4px;
 }
 
+
 /* ヘッダー */
 .app-header{
   display:flex;
   justify-content:space-between;
-  align-items:flex-start;
-  gap:20px;
-  margin-bottom:24px;
-}
-
-.app-brand h1{
-  margin:0;
-  letter-spacing:2px;
-  font-size:26px;
-}
-
-.app-brand p{
-  margin:6px 0 0;
-  color:#666;
-  font-size:13px;
-}
-
-/* PC用メニュー */
-.app-menu{
-  display:flex;
   align-items:center;
-  gap:8px;
-}
-
-.app-menu button{
-  width:auto;
-  padding:10px 12px;
-  margin:0;
-  font-size:14px;
-  white-space:nowrap;
-}
-
-/* スマートフォン用メニュー */
-.menu-toggle{
-  display:none;
-  width:auto;
-  padding:6px 12px;
-  margin:0;
-  font-size:24px;
-}
-
-@media (max-width:600px){
-
-  .app-header{
-    align-items:flex-start;
-  }
-
-  .app-brand h1{
-    font-size:20px;
-  }
-
-  .menu-toggle{
-    display:block;
-  }
-
-  .mobile-dropdown.open{
-    display:flex;
-  }
-
-  /* メニュー項目 */
-  .mobile-dropdown button:not(.menu-close){
-    width:100%;
-    text-align:left;
-  }
-
-  /* 閉じるボタン */
-  .mobile-dropdown .menu-close{
-    position:absolute;
-    top:16px;
-    right:20px;
-
-    width:auto;
-    padding:4px 8px;
-
-    font-size:28px;
-    line-height:1;
-    background:none;
-    border:none;
-    color:#333;
-  }
-}
-
-/* ヘッダー */
-.app-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:flex-start;
   gap:20px;
+  padding:16px 20px;
   margin-bottom:24px;
+  background:#080808;
+  box-sizing:border-box;
 }
 
-.app-brand h1{
-  margin:0;
-  letter-spacing:2px;
+/* ロゴ・ブランド */
+.app-brand{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:5px;
+}
+
+.app-logo{
+  display:block;
+  width:auto;
+  height:58px;
+  max-width:100%;
+  object-fit:contain;
 }
 
 .app-brand p{
-  margin:6px 0 0;
-  color:#666;
+  margin:0;
+  color:#ccc;
   font-size:13px;
 }
 
 /* PC用メニュー */
 .desktop-menu{
   display:flex;
-  gap:8px;
+  gap:16px;
   align-items:center;
 }
 
 .desktop-menu button{
   width:auto;
-  padding:8px 12px;
+  padding:8px 5px;
   margin:0;
+  background:transparent;
+  color:#ddd;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
   font-size:13px;
+  font-weight:normal;
   white-space:nowrap;
+  cursor:pointer;
+}
+
+.desktop-menu button:hover{
+  color:#888;
+  background:transparent;
 }
 
 /* スマホ用メニュー */
@@ -331,21 +272,33 @@ small{color:#666}
 }
 
 .menu-toggle{
+  display:none;
   width:auto;
   margin:0;
-  padding:6px 12px;
-  font-size:24px;
+  padding:6px 8px;
+  background:transparent;
+  color:#eee;
+  border:none;
+  box-shadow:none;
+  font-size:26px;
+  cursor:pointer;
 }
 
 /* スマホ表示 */
 @media(max-width:600px){
 
   .app-header{
-    align-items:flex-start;
+    align-items:center;
+    padding:12px 14px;
+    gap:10px;
   }
 
-  .app-brand h1{
-    font-size:21px;
+  .app-logo{
+    height:44px;
+  }
+
+  .app-brand p{
+    font-size:11px;
   }
 
   .desktop-menu{
@@ -353,6 +306,10 @@ small{color:#666}
   }
 
   .mobile-menu{
+    display:block;
+  }
+
+  .menu-toggle{
     display:block;
   }
 
@@ -373,7 +330,7 @@ small{color:#666}
 
     padding:70px 24px 30px;
 
-    background-color:#fff;
+    background-color:#080808;
     border:none;
     border-radius:0;
     box-shadow:none;
@@ -385,8 +342,21 @@ small{color:#666}
 
   /* メニュー項目 */
   .mobile-dropdown button:not(.menu-close){
+    display:block;
     width:100%;
+    padding:12px 8px;
+    margin:0;
     text-align:left;
+    background:transparent;
+    color:#ddd;
+    border:none;
+    box-shadow:none;
+    font-size:14px;
+  }
+
+  .mobile-dropdown button:hover{
+    color:#888;
+    background:transparent;
   }
 
   /* 閉じるボタン */
@@ -394,65 +364,15 @@ small{color:#666}
     position:absolute;
     top:16px;
     right:20px;
-
     width:auto;
     padding:4px 8px;
-
     font-size:28px;
     line-height:1;
-
     background:none;
     border:none;
-    color:#333;
+    color:#eee;
   }
-
 }
-
-/* メニューをテキストリンク風にする */
-.desktop-menu button,
-.mobile-dropdown button{
-  background:transparent;
-  color:#333;
-  border:none;
-  border-radius:0;
-  box-shadow:none;
-  font-size:13px;
-  font-weight:normal;
-  cursor:pointer;
-}
-
-/* PCメニュー */
-.desktop-menu button{
-  width:auto;
-  padding:8px 5px;
-  margin:0 3px;
-  white-space:nowrap;
-}
-
-/* マウスを乗せたとき */
-.desktop-menu button:hover,
-.mobile-dropdown button:hover{
-  color:#999;
-  background:transparent;
-}
-
-/* スマホメニュー */
-.mobile-dropdown button{
-  display:block;
-  width:100%;
-  padding:10px 8px;
-  margin:0;
-  text-align:left;
-}
-
-/* スマホのメニューアイコン */
-.menu-toggle{
-  background:transparent;
-  color:#222;
-  border:none;
-  box-shadow:none;
-}
-
 
 /* 編集専用モーダル */
 body.editing-modal::before{

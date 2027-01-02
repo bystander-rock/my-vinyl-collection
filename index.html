@@ -2796,7 +2796,7 @@ async function saveFormRelatedArtist(){
   }
 }
 
-function searchArtist(index){
+async function searchArtist(index){
  const artist=records[index]?.artist;
 
  if(!artist){
@@ -2808,16 +2808,16 @@ function searchArtist(index){
  currentPage = 1;
 
  saveAppHistory();
- render();
 
- // ページ上部へ戻す
+ await render();
+
  window.scrollTo({
   top: 0,
   behavior: "smooth"
  });
 }
 
-function searchArtistPart(recordIndex,artistIndex){
+async function searchArtistPart(recordIndex,artistIndex){
  const artist=records[recordIndex]?.artist
   ?.split(",")
   .map(name=>name.trim())
@@ -2832,16 +2832,16 @@ function searchArtistPart(recordIndex,artistIndex){
  currentPage = 1;
 
  saveAppHistory();
- render();
 
- // ページ上部へ戻す
+ await render();
+
  window.scrollTo({
   top: 0,
   behavior: "smooth"
  });
 }
 
-function searchRelatedArtist(element){
+async function searchRelatedArtist(element){
 
   const artist = element.dataset.artist;
 
@@ -2869,7 +2869,13 @@ function searchRelatedArtist(element){
   saveAppHistory();
 
   // 一覧を更新
-  render();
+  await render();
+
+  // ページ上部へ戻す
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
 }
 
 // 関連アーティスト編集フォーム

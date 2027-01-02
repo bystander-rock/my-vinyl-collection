@@ -2132,16 +2132,39 @@ async function refreshDiscogsMarketplacePrice(recordIndex){
       record.discogsReleaseId
     );
 
-    discogsMarketplaceCache.set(
-  record.discogsReleaseId,
-  {
-    ...data,
-    fetchedAt: Date.now()
-  }
-);
+        discogsMarketplaceCache.set(
+      record.discogsReleaseId,
+      {
+        ...data,
+        fetchedAt: Date.now()
+      }
+    );
+
+    // Discogs盤質別価格提案を取得
+    try{
+
+      const suggestions = await getDiscogsPriceSuggestions(
+        record.discogsReleaseId
+      );
+
+      discogsSuggestionsCache.set(
+        record.discogsReleaseId,
+        {
+          suggestions,
+          fetchedAt: Date.now()
+        }
+      );
+
+    }catch(suggestionError){
+
+      console.error(
+        "Discogs価格提案取得エラー:",
+        suggestionError
+      );
+
+    }
 
     await render();
-
   }catch(error){
     console.error("Discogs価格取得エラー:", error);
     alert("Discogs価格情報を取得できませんでした。");

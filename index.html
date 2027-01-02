@@ -2095,6 +2095,123 @@ async function refreshDiscogsMarketplacePrice(recordIndex){
   }
 }
 
+// 現在のページのDiscogs価格を一括更新
+async function startBulkDiscogsMarketplaceUpdate(){
+
+  // 更新中なら停止要求を出す
+  if(bulkDiscogsUpdateRunning){
+    bulkDiscogsUpdateStopRequested = true;
+    return;
+  }
+
+  const button =
+    document.getElementById("bulkDiscogsUpdateButton");
+
+  const progress =
+    document.getElementById("bulkDiscogsProgress");
+
+  // 現在のページからRelease IDを重複なく取得
+  const uniqueReleases = new Map();
+
+  currentPageRecords.forEach(({r}) => {
+    if(r.discogsReleaseId){
+      uniqueReleases.set(
+        String(r.discogsReleaseId),
+        r.discogsReleaseId
+      );
+    }
+  });
+
+  const total = uniqueReleases.size;
+  const skipped = currentPageRecords.length - total;
+
+  if(total === 0){
+    progress.style.display = "block";
+    progress.textContent =
+      "このページにはDiscogs連携済みのレコードがありません。";
+    return;
+  }
+
+  bulkDiscogsUpdateRunning = true;
+  bulkDiscogsUpdateStopRequested = false;
+
+  let completed = 0;
+  let successCount = 0;
+  let errorCount = 0;
+
+  button.textContent = "更新を停止";
+
+  progress.style.display = "block";
+
+  progress.textContent =
+    "Discogs価格を更新中 0 / " + total + "件";
+
+  for(const [releaseId] of uniqueReleases){
+
+    if(bulkDiscogsUpdateStopRequested){
+      break;
+    }
+
+    try{
+
+      const data = await getDiscogsMarketplaceStats(releaseId);
+
+      discogsMarketplaceCache.set(
+        releaseId,
+        {
+          ...data,
+          fetchedAt: Date.now()
+        }
+      );
+
+      successCount++;
+
+    }catch(error){
+
+      console.error(
+        "Discogs一括更新エラー:",
+        releaseId,
+        error
+      );
+
+      errorCount++;
+    }
+
+    completed++;
+
+    progress.textContent =
+      "Discogs価格を更新中 " +
+      completed + " / " + total +
+      "件（取得 " + successCount +
+      "件・エラー " + errorCount + "件）";
+
+    // APIへの連続アクセスを避ける
+    if(
+      completed < total &&
+      !bulkDiscogsUpdateStopRequested
+    ){
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+
+  const stopped = bulkDiscogsUpdateStopRequested;
+
+  bulkDiscogsUpdateRunning = false;
+  bulkDiscogsUpdateStopRequested = false;
+
+  button.textContent = "Discogs価格を一括更新";
+
+  // 取得した価格情報を一覧に反映
+  await render();
+
+  progress.textContent =
+    (stopped ? "更新を停止しました。" : "更新完了。") +
+    " 取得 " + successCount + "件" +
+    "・スキップ " + skipped + "件" +
+    "・エラー " + errorCount + "件" +
+    "（処理 " + completed + " / " + total + "件）";
+}
+
 async function render({scrollToTop = false} = {}){
 
 clearExpiredDiscogsCache();

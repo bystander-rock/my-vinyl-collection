@@ -2534,7 +2534,7 @@ let paginationHtml = "";
 
 if(totalPages > 1){
 
-  // 上段：前へ・現在ページ・次へ
+    // 上段：前へ・次へ
   paginationHtml += `
     <div style="
       display:flex;
@@ -2548,13 +2548,20 @@ if(totalPages > 1){
         ${currentPage === 1 ? "disabled" : ""}
       >前へ</button>
 
-      <span>${currentPage} / ${totalPages} ページ</span>
-
       <button
         onclick="changePage(${currentPage + 1})"
         ${currentPage === totalPages ? "disabled" : ""}
       >次へ</button>
 
+    </div>
+
+    <div style="
+      text-align:center;
+      font-size:12px;
+      margin-top:5px;
+      color:#888;
+    ">
+      ${currentPage} / ${totalPages} ページ
     </div>
   `;
 
@@ -2597,22 +2604,17 @@ if(totalPages > 1){
       `;
     }
 
-    pageNumberHtml += `
-      <button
-        type="button"
+        pageNumberHtml += `
+      <span
         onclick="changePage(${page})"
-        ${page === currentPage ? "disabled" : ""}
         style="
-          min-width:30px;
-          padding:5px 8px;
-          border:none;
-          border-radius:5px;
-          background:${page === currentPage ? "#555" : "transparent"};
-          color:${page === currentPage ? "#fff" : "inherit"};
-          font-size:14px;
+          padding:3px 5px;
+          font-size:12px;
+          font-weight:${page === currentPage ? "bold" : "normal"};
+          color:${page === currentPage ? "inherit" : "#888"};
           cursor:pointer;
         "
-      >${page}</button>
+      >${page}</span>
     `;
 
     previousPage = page;

@@ -2124,7 +2124,16 @@ async function startBulkDiscogsMarketplaceUpdate(){
   });
 
   const total = uniqueReleases.size;
-  const skipped = currentPageRecords.length - total;
+
+// Release IDがないレコード数
+const noReleaseIdCount =
+  currentPageRecords.filter(({r}) => !r.discogsReleaseId).length;
+
+// 同じRelease IDが重複しているレコード数
+const duplicateCount =
+  currentPageRecords.length -
+  noReleaseIdCount -
+  total;
 
   if(total === 0){
     progress.style.display = "block";

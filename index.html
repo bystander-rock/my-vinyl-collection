@@ -2060,6 +2060,20 @@ function clearExpiredDiscogsCache(){
   }
 }
 
+// 期限切れのDiscogs価格提案を削除
+function clearExpiredDiscogsSuggestionsCache(){
+
+  const now = Date.now();
+  const maxAge = 5 * 60 * 60 * 1000;
+
+  for(const [releaseId, data] of discogsSuggestionsCache){
+
+    if(now - data.fetchedAt >= maxAge){
+      discogsSuggestionsCache.delete(releaseId);
+    }
+
+  }
+}
 
 // 関連アーティスト一覧を取得
 async function loadRelatedArtists(artistName){
@@ -2264,6 +2278,7 @@ const duplicateCount =
 async function render({scrollToTop = false} = {}){
 
 clearExpiredDiscogsCache();
+clearExpiredDiscogsSuggestionsCache();
 
  const total=records.reduce((s,r)=>s+(Number(r.price)||0),0);
  document.getElementById("total").textContent=

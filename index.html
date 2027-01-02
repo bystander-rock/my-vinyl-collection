@@ -2105,10 +2105,14 @@ filteredRecords.sort((a,b)=>{
     let nameA;
     let nameB;
 
-    if(searchType==="artist" || searchType==="title"){
-      nameA = a.r.album || "";
-      nameB = b.r.album || "";
-    }
+    if(searchType==="artist" && query===""){
+  nameA = a.r.artist || "";
+  nameB = b.r.artist || "";
+}
+else if(searchType==="artist" || searchType==="title"){
+  nameA = a.r.album || "";
+  nameB = b.r.album || "";
+}
     else if(searchType==="label"){
       nameA = a.r.label || "";
       nameB = b.r.label || "";

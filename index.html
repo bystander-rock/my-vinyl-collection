@@ -793,10 +793,23 @@ body.related-artist-modal-open{
 }
 
 #bulkDiscogsUpdateButton {
-  width: auto;
+  width: 25%;
+  max-width: 25%;
   margin: 0;
+  padding: 8px 6px;
+  font-size: 12px;
+  line-height: 1.3;
   white-space: nowrap;
-  flex: 0 0 auto;
+  min-height: 0;
+  flex: 0 0 25%;
+}
+
+@media (max-width: 600px) {
+  #bulkDiscogsUpdateButton {
+    width: 50%;
+    max-width: 50%;
+    flex-basis: 50%;
+  }
 }
 
 #bulkDiscogsUpdateButton:disabled {

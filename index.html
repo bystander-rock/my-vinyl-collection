@@ -2220,9 +2220,11 @@ const duplicateCount =
   bulkDiscogsUpdateRunning = true;
   bulkDiscogsUpdateStopRequested = false;
 
-  let completed = 0;
+    let completed = 0;
   let successCount = 0;
+  let suggestionSuccessCount = 0;
   let errorCount = 0;
+  let suggestionErrorCount = 0;
 
   button.textContent = "更新を停止";
 

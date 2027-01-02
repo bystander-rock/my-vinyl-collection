@@ -2239,6 +2239,7 @@ const duplicateCount =
       break;
     }
 
+        // 最安出品価格・出品数を取得
     try{
 
       const data = await getDiscogsMarketplaceStats(releaseId);
@@ -2262,6 +2263,32 @@ const duplicateCount =
       );
 
       errorCount++;
+    }
+
+    // 盤質別価格提案を取得
+    try{
+
+      const suggestions = await getDiscogsPriceSuggestions(releaseId);
+
+      discogsSuggestionsCache.set(
+        releaseId,
+        {
+          suggestions,
+          fetchedAt: Date.now()
+        }
+      );
+
+      suggestionSuccessCount++;
+
+    }catch(suggestionError){
+
+      console.error(
+        "Discogs価格提案一括取得エラー:",
+        releaseId,
+        suggestionError
+      );
+
+      suggestionErrorCount++;
     }
 
     completed++;

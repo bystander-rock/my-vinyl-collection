@@ -2360,6 +2360,17 @@ const pageRecords = filteredRecords.slice(
 
 currentPageRecords = pageRecords;
 
+// Discogs一括更新ボタンの有効・無効を切り替え
+const bulkButton =
+  document.getElementById("bulkDiscogsUpdateButton");
+
+if(bulkButton && !bulkDiscogsUpdateRunning){
+
+  bulkButton.disabled =
+    !pageRecords.some(({r}) => !!r.discogsReleaseId);
+
+}
+
  if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
 

@@ -778,6 +778,34 @@ body.related-artist-modal-open{
   justify-content: flex-end;
 }
 
+/* 検索結果とDiscogs一括更新ボタン */
+.result-count-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.result-count-row .result-count {
+  margin: 0;
+}
+
+#bulkDiscogsUpdateButton {
+  width: auto;
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+#bulkDiscogsUpdateButton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 </style>
 </head>
 <body>

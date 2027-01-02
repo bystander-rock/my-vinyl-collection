@@ -2805,8 +2805,16 @@ function searchArtist(index){
 
  document.getElementById("searchInput").value=artist;
  currentSection = "collection";
+ currentPage = 1;
+
  saveAppHistory();
  render();
+
+ // ページ上部へ戻す
+ window.scrollTo({
+  top: 0,
+  behavior: "smooth"
+ });
 }
 
 function searchArtistPart(recordIndex,artistIndex){
@@ -2821,8 +2829,16 @@ function searchArtistPart(recordIndex,artistIndex){
 
  document.getElementById("searchInput").value=artist;
  currentSection = "collection";
+ currentPage = 1;
+
  saveAppHistory();
  render();
+
+ // ページ上部へ戻す
+ window.scrollTo({
+  top: 0,
+  behavior: "smooth"
+ });
 }
 
 function searchRelatedArtist(element){

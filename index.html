@@ -2558,6 +2558,19 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
       ? "¥" + Math.round(marketplaceData.lowestPrice).toLocaleString("ja-JP")
       : "未取得";
 
+     // Discogs価格提案を取得済みの場合に表示
+  const cachedSuggestions =
+    r.discogsReleaseId
+      ? discogsSuggestionsCache.get(r.discogsReleaseId)
+      : null;
+
+  // 5時間以内の価格提案だけを表示
+  const suggestionsData =
+    cachedSuggestions &&
+    Date.now() - cachedSuggestions.fetchedAt < 5 * 60 * 60 * 1000
+      ? cachedSuggestions.suggestions
+      : null;
+
   // このレコードに登録されているアーティストの関連情報を取得
 const recordArtistNames = String(r.artist || "")
   .split(",")

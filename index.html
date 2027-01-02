@@ -2628,13 +2628,13 @@ const tracklistHtml=Array.isArray(r.tracklistData)&&r.tracklistData.length
       : null;
 
      // 登録されている盤質に対応するDiscogs価格提案
-  const conditionKeyMap = {
-    "New": "Mint",
-    "Mint": "Mint",
-    "Near Mint": "Near Mint",
-    "VG+": "Very Good Plus",
-    "VG": "Very Good",
-    "G": "Good"
+    const conditionKeyMap = {
+    "New": "Mint (M)",
+    "Mint": "Mint (M)",
+    "Near Mint": "Near Mint (NM or M-)",
+    "VG+": "Very Good Plus (VG+)",
+    "VG": "Very Good (VG)",
+    "G": "Good (G)"
   };
 
   const suggestionKey = conditionKeyMap[r.condition] || null;

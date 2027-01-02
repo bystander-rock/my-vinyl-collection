@@ -1380,12 +1380,13 @@ placeholder="1曲ずつ改行"
   </select>
 
   <!-- 並び順 -->
-  <select id="sortOrder" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
-    <option value="newest">新しい順</option>
-    <option value="oldest">古い順</option>
-    <option value="priceHigh">評価額が高い順</option>
-    <option value="priceLow">評価額が低い順</option>
-  </select>
+<select id="sortOrder" onchange="currentPage=1; saveFilterState(); sessionStorage.setItem('vinylCurrentPage', currentPage); render()">
+<option value="newest">新しい順</option>
+<option value="oldest">古い順</option>
+<option value="name">名前順</option>
+<option value="priceHigh">評価額が高い順</option>
+<option value="priceLow">評価額が低い順</option>
+</select>
 
 </div>
 
@@ -2096,6 +2097,39 @@ filteredRecords.sort((a,b)=>{
   if(sortOrder==="oldest"){
     return new Date(a.r.created_at||0) -
            new Date(b.r.created_at||0);
+  }
+
+  if(sortOrder==="name"){
+
+    // 検索対象に応じて並び替えの基準を決定
+    let nameA;
+    let nameB;
+
+    if(searchType==="artist" || searchType==="title"){
+      nameA = a.r.album || "";
+      nameB = b.r.album || "";
+    }
+    else if(searchType==="label"){
+      nameA = a.r.label || "";
+      nameB = b.r.label || "";
+    }
+    else if(searchType==="number"){
+      nameA = a.r.number || "";
+      nameB = b.r.number || "";
+    }
+    else if(searchType==="barcode"){
+      nameA = a.r.barcode || "";
+      nameB = b.r.barcode || "";
+    }
+
+    return String(nameA).localeCompare(
+      String(nameB),
+      "ja",
+      {
+        numeric: true,
+        sensitivity: "base"
+      }
+    );
   }
 
   if(sortOrder==="priceHigh"){

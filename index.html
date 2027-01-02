@@ -2022,7 +2022,7 @@ async function refreshDiscogsMarketplacePrice(recordIndex){
   }
 }
 
-async function render(){
+async function render({scrollToTop = false} = {}){
 
 clearExpiredDiscogsCache();
 
@@ -2132,8 +2132,17 @@ const pageRecords = filteredRecords.slice(
 
  if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
+
+  // 必要な場合だけ画面上部へ移動
+  if(scrollToTop){
+    window.scrollTo({
+      top: 0,
+      behavior: "instant"
+    });
+  }
+
   return;
- }
+}
 
 // ページ内で同じアーティストの関連情報を重複取得しないためのキャッシュ
 const relatedArtistPromises = new Map();
@@ -2507,6 +2516,15 @@ if(totalPages > 1){
 }
 
 pagination.innerHTML = paginationHtml;
+
+// 必要な場合だけ画面上部へ移動
+if(scrollToTop){
+  window.scrollTo({
+    top: 0,
+    behavior: "instant"
+  });
+}
+
 }
 
 // 登録・編集フォームに関連アーティストを表示
@@ -2809,12 +2827,7 @@ async function searchArtist(index){
 
  saveAppHistory();
 
- await render();
-
- window.scrollTo({
-  top: 0,
-  behavior: "smooth"
- });
+  await render({scrollToTop: true});
 }
 
 async function searchArtistPart(recordIndex,artistIndex){
@@ -2833,12 +2846,7 @@ async function searchArtistPart(recordIndex,artistIndex){
 
  saveAppHistory();
 
- await render();
-
- window.scrollTo({
-  top: 0,
-  behavior: "smooth"
- });
+  await render({scrollToTop: true});
 }
 
 async function searchRelatedArtist(element){
@@ -2868,14 +2876,8 @@ async function searchRelatedArtist(element){
   // リセット後の検索条件を保存
   saveAppHistory();
 
-  // 一覧を更新
-  await render();
-
-  // ページ上部へ戻す
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+  // 一覧を更新し、ページ上部へ移動
+  await render({scrollToTop: true});
 }
 
 // 関連アーティスト編集フォーム
@@ -3235,14 +3237,9 @@ async function changePage(page){
   // ブラウザの履歴に現在のページを保存
   saveAppHistory();
 
-  // レコード一覧の描画完了を待つ
-  await render();
+  // レコード一覧を描画し、画面上部へ移動
+  await render({scrollToTop: true});
 
-  // 描画完了後に画面上部へ移動
-  window.scrollTo({
-    top: 0,
-    behavior: "instant"
-  });
 }
 
 function parseManualTracklist(text){
@@ -3526,13 +3523,7 @@ if(coverFile){
 
     await render();
 
-  // 新規登録完了後はページ上部へ戻す
-if(!wasEditing){
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
-}
+    await render({scrollToTop: !wasEditing});
   
   alert(result.message||"レコードを保存しました。");
 

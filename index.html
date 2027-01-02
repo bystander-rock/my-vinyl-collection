@@ -2293,11 +2293,13 @@ const duplicateCount =
 
     completed++;
 
-    progress.textContent =
+        progress.textContent =
       "Discogs価格を更新中 " +
       completed + " / " + total +
-      "件（取得 " + successCount +
-      "件・エラー " + errorCount + "件）";
+      "件（最安出品 " + successCount +
+      "件・価格提案 " + suggestionSuccessCount +
+      "件・エラー " + (errorCount + suggestionErrorCount) +
+      "件）";
 
     // APIへの連続アクセスを避ける
     if(

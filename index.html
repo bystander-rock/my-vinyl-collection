@@ -2534,34 +2534,42 @@ let paginationHtml = "";
 
 if(totalPages > 1){
 
-  // 上段：前へ・現在ページ・次へ
+  // 全体を縦方向に配置
   paginationHtml += `
     <div style="
       display:flex;
-      justify-content:center;
+      flex-direction:column;
       align-items:center;
-      gap:12px;
+      gap:8px;
     ">
 
-      <button
-        onclick="changePage(${currentPage - 1})"
-        ${currentPage === 1 ? "disabled" : ""}
-      >前へ</button>
-
-      <span style="
-        font-size:12px;
-        color:#888;
-        font-weight:bold;
+      <!-- 上段：前へ・現在ページ・次へ -->
+      <div style="
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:12px;
       ">
-        ${currentPage} / ${totalPages} ページ
-      </span>
 
-      <button
-        onclick="changePage(${currentPage + 1})"
-        ${currentPage === totalPages ? "disabled" : ""}
-      >次へ</button>
+        <button
+          onclick="changePage(${currentPage - 1})"
+          ${currentPage === 1 ? "disabled" : ""}
+        >前へ</button>
 
-    </div>
+        <span style="
+          font-size:12px;
+          color:#888;
+          font-weight:bold;
+        ">
+          ${currentPage} / ${totalPages} ページ
+        </span>
+
+        <button
+          onclick="changePage(${currentPage + 1})"
+          ${currentPage === totalPages ? "disabled" : ""}
+        >次へ</button>
+
+      </div>
   `;
 
   // 下段：ページ番号
@@ -2569,17 +2577,14 @@ if(totalPages > 1){
 
   if(totalPages <= 7){
 
-    // 7ページ以下ならすべて表示
     for(let i = 1; i <= totalPages; i++){
       pages.push(i);
     }
 
   }else{
 
-    // 最初と最後のページ
     pages.push(1);
 
-    // 現在のページの前後2ページ
     for(
       let i = Math.max(2, currentPage - 2);
       i <= Math.min(totalPages - 1, currentPage + 2);
@@ -2596,14 +2601,13 @@ if(totalPages > 1){
 
   pages.forEach(page => {
 
-    // ページ番号の間が空いていれば省略記号
     if(page - previousPage > 1){
       pageNumberHtml += `
         <span style="color:#888;">…</span>
       `;
     }
 
-        pageNumberHtml += `
+    pageNumberHtml += `
       <span
         onclick="changePage(${page})"
         style="
@@ -2620,15 +2624,17 @@ if(totalPages > 1){
 
   });
 
+  // 下段：ページ番号を表示
   paginationHtml += `
-    <div style="
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      gap:5px;
-      margin-top:8px;
-    ">
-      ${pageNumberHtml}
+      <div style="
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        gap:5px;
+      ">
+        ${pageNumberHtml}
+      </div>
+
     </div>
   `;
 }

@@ -2002,6 +2002,39 @@ async function getDiscogsMarketplaceStats(releaseId){
   };
 }
 
+// Discogs盤質別価格提案を取得
+async function getDiscogsPriceSuggestions(releaseId){
+
+  if(!releaseId){
+    throw new Error("Discogs Release IDがありません。");
+  }
+
+  const url =
+    "https://cultflowers.net/discogs-api/vinyl-discogs-suggestions.php?release_id=" +
+    encodeURIComponent(releaseId);
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: {
+      "Authorization": "Bearer " + authToken
+    }
+  });
+
+  if(!response.ok){
+    throw new Error("価格提案の取得に失敗しました。");
+  }
+
+  const data = await response.json();
+
+  if(!data.success){
+    throw new Error(
+      data.message || "価格提案を取得できませんでした。"
+    );
+  }
+
+  return data.suggestions || {};
+}
+
 // Discogs価格情報の一時保存（ページを開いている間のみ）
 const discogsMarketplaceCache = new Map();
 

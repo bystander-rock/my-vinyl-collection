@@ -2320,12 +2320,14 @@ const duplicateCount =
   // 取得した価格情報を一覧に反映
   await render();
 
-  progress.textContent =
+    progress.textContent =
     (stopped ? "更新を停止しました。" : "更新完了。") +
-    " 取得 " + successCount + "件" +
+    " 最安出品取得 " + successCount + "件" +
+    "・価格提案取得 " + suggestionSuccessCount + "件" +
     "・未連携 " + noReleaseIdCount + "件" +
     "・重複省略 " + duplicateCount + "件" +
-    "・エラー " + errorCount + "件" +
+    "・最安出品エラー " + errorCount + "件" +
+    "・価格提案エラー " + suggestionErrorCount + "件" +
     "（処理 " + completed + " / " + total + "件）";
 }
 

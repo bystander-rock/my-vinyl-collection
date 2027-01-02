@@ -2236,6 +2236,8 @@ const pageRecords = filteredRecords.slice(
   startIndex + recordsPerPage
 );
 
+currentPageRecords = pageRecords;
+
  if(filteredRecords.length===0){
   document.getElementById("records").innerHTML="<p>該当するレコードはありません。</p>";
 
